@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:zad_al_muslim/core/constants/shared_pref_keys.dart';
@@ -29,70 +30,139 @@ class LocationLocatorImpl implements LocationLocator {
   final SharedPreferences sharedPreferences;
   LocationLocatorImpl(this.sharedPreferences);
 
+  Future<Either<Failure, Position>>? _pendingPosition;
+  int _locationGeneration = 0;
+
   @override
-  Future<Either<Failure, Position>> determinePosition() async {
-    bool serviceEnabled;
-    LocationPermission permission;
+  Future<Either<Failure, Position>> determinePosition() {
+    return _pendingPosition ??= _determinePosition().whenComplete(() {
+      _pendingPosition = null;
+    });
+  }
 
-    // 1. فحص هل خدمة الـ GPS مفعلة
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      final cachedPos = await getLocationCoords();
-      if (cachedPos != null) return Right(cachedPos);
-      return Left(LocationFailure("يجب تفعيل الـ GPS من إعدادات الجوال"));
+  Future<Either<Failure, Position>> _determinePosition() async {
+    final generation = _locationGeneration;
+    final cached = await getLocationCoords();
+    if (cached != null &&
+        sharedPreferences.getBool('manual_location') == true) {
+      return Right(cached);
     }
-
-    // 2. فحص أذونات الموقع
-    permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        final cachedPos = await getLocationCoords();
-        if (cachedPos != null) return Right(cachedPos);
-        return Left(LocationFailure("تم رفض طلب إذن الموقع"));
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      final cachedPos = await getLocationCoords();
-      if (cachedPos != null) return Right(cachedPos);
-      return Left(
-        LocationFailure("الأذونات مرفوضة بشكل دائم، يرجى تفعيلها من الإعدادات"),
-      );
-    }
-
-    // 3. جلب الموقع الفعلي
     try {
-      const LocationSettings locationSettings = LocationSettings(
-        accuracy: LocationAccuracy.high,
-        timeLimit: Duration(seconds: 15),
-      );
-
-      Position position = await Geolocator.getCurrentPosition(
-        locationSettings: locationSettings,
-      );
-
-      // حفظ الإحداثيات محلياً باستخدام setDouble
-      await saveLocationCoords(position.latitude, position.longitude);
-      await sharedPreferences.setBool('is_location_deleted', false);
-
-      return Right(position);
-    } catch (e) {
-      AppLogger.logger.e("فشل جلب الموقع: ${e.toString()}");
-
-      final cachedPos = await getLocationCoords();
-      if (cachedPos != null) {
-        return Right(cachedPos);
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        return cached != null
+            ? Right(cached)
+            : Left(
+                LocationFailure(
+                  'خدمة الموقع معطلة. فعّلها أو حدد مدينتك يدويًا.',
+                ),
+              );
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission != LocationPermission.whileInUse &&
+          permission != LocationPermission.always) {
+        return cached != null
+            ? Right(cached)
+            : Left(
+                LocationFailure(
+                  'تعذر الوصول إلى الموقع. امنح الإذن أو حدد مدينتك يدويًا.',
+                ),
+              );
       }
 
+      // A recent device fix avoids waiting for a new satellite fix indoors.
+      try {
+        final last = await Geolocator.getLastKnownPosition().timeout(
+          const Duration(seconds: 2),
+        );
+        if (last != null && isUsableDevicePosition(last)) {
+          return await _storePosition(last, generation);
+        }
+      } catch (_) {
+        // Some devices have no last-known fix; request a new one below.
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 30),
+        ),
+      );
+      return await _storePosition(position, generation);
+    } catch (error) {
+      AppLogger.logger.w('تعذر تحديث الموقع: $error');
+      final fallback = await getLocationCoords();
+      if (fallback != null) return Right(fallback);
       return Left(
-        LocationFailure("حدث خطأ أثناء تحديد الموقع، تأكد من الـ GPS"),
+        LocationFailure(
+          error is TimeoutException
+              ? 'لم يتمكن الهاتف من تحديد موقعك خلال المهلة. جرّب قرب نافذة أو حدد مدينتك يدويًا.'
+              : 'تعذر تحديد الموقع. أعد المحاولة أو حدد مدينتك يدويًا.',
+        ),
       );
     }
   }
 
+  static bool isUsableDevicePosition(Position position) {
+    final age = DateTime.now().difference(position.timestamp);
+    return age >= Duration.zero &&
+        age <= const Duration(hours: 24) &&
+        position.accuracy.isFinite &&
+        position.accuracy > 0 &&
+        position.accuracy <= 2000 &&
+        position.latitude.isFinite &&
+        position.latitude.abs() <= 90 &&
+        position.longitude.isFinite &&
+        position.longitude.abs() <= 180;
+  }
+
+  Future<Either<Failure, Position>> _storePosition(
+    Position position,
+    int generation,
+  ) async {
+    if (generation != _locationGeneration) {
+      final current = await getLocationCoords();
+      return current != null
+          ? Right(current)
+          : Left(LocationFailure('تم إلغاء تحديث الموقع.'));
+    }
+    await saveLocationCoords(position.latitude, position.longitude);
+    await sharedPreferences.setBool('is_location_deleted', false);
+    return Right(position);
+  }
+
+  Future<void> saveManualLocation(
+    double latitude,
+    double longitude,
+    String city,
+  ) async {
+    if (!latitude.isFinite ||
+        latitude.abs() > 90 ||
+        !longitude.isFinite ||
+        longitude.abs() > 180) {
+      throw ArgumentError('إحداثيات غير صالحة');
+    }
+    _locationGeneration++;
+    await saveLocationCoords(latitude, longitude);
+    await saveAddress(country: '', locality: city, countryCode: '');
+    await sharedPreferences.setBool('manual_location', true);
+    await sharedPreferences.setBool('is_location_deleted', false);
+  }
+
   @override
   Future<void> saveLocationCoords(double lat, double long) async {
+    final previousLat = sharedPreferences.getDouble(SharedPrefKeys.lat);
+    final previousLong = sharedPreferences.getDouble(SharedPrefKeys.long);
+    if (previousLat != null &&
+        previousLong != null &&
+        ((previousLat - lat).abs() > 0.01 ||
+            (previousLong - long).abs() > 0.01)) {
+      await sharedPreferences.remove(SharedPrefKeys.country);
+      await sharedPreferences.remove(SharedPrefKeys.locality);
+      await sharedPreferences.remove(SharedPrefKeys.countryCode);
+    }
     await sharedPreferences.setDouble(SharedPrefKeys.lat, lat);
     await sharedPreferences.setDouble(SharedPrefKeys.long, long);
   }
@@ -201,9 +271,14 @@ class LocationLocatorImpl implements LocationLocator {
 
         if (countryCode.isEmpty) {
           try {
-            final internetConnected = await NetworkInfo().hasValidConnection();
+            final internetConnected = await NetworkInfo()
+                .hasValidConnection()
+                .timeout(const Duration(seconds: 3));
             if (internetConnected) {
-              final placemarks = await placemarkFromCoordinates(lat, lng);
+              final placemarks = await placemarkFromCoordinates(
+                lat,
+                lng,
+              ).timeout(const Duration(seconds: 5));
               if (placemarks.isNotEmpty) {
                 final placemark = placemarks.first;
                 countryCode = placemark.isoCountryCode ?? '';
@@ -304,6 +379,8 @@ class LocationLocatorImpl implements LocationLocator {
 
   @override
   Future<void> clearLocationData() async {
+    _locationGeneration++;
+    await sharedPreferences.remove('manual_location');
     await sharedPreferences.remove(SharedPrefKeys.lat);
     await sharedPreferences.remove(SharedPrefKeys.long);
     await sharedPreferences.remove(SharedPrefKeys.country);

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../widgets/manual_location_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -39,6 +40,7 @@ class PrayTimePage extends ConsumerStatefulWidget {
 class _PrayTimePageState extends ConsumerState<PrayTimePage>
     with WidgetsBindingObserver, TickerProviderStateMixin {
   Timer? _countdownTimer;
+  Future<void>? _locationTask;
   late AnimationController _animationController;
   late Animation<Offset> _slideAnimation;
   late final AdhanSettings _settings;
@@ -51,7 +53,7 @@ class _PrayTimePageState extends ConsumerState<PrayTimePage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _startCountdownTimer();
-    Future.microtask(() => _checkAndFetchLocation());
+    Future.microtask(() => _checkAndFetchLocation(refresh: true));
 
     _animationController = AnimationController(
       vsync: this,
@@ -98,73 +100,8 @@ class _PrayTimePageState extends ConsumerState<PrayTimePage>
     }
   }
 
-  Future<void> _recheckLocationOnResume() async {
-    final networkState = ref.read(networkInfoProvider);
-    if (networkState == NetworkInfoState.connected) {
-      final status = ref.read(locationStatusProvider);
-      if (status.isEmpty) {
-        await ref.read(locationStatusProvider.notifier).refreshStatus();
-        if (!mounted) return;
-        final refreshedStatus = ref.read(locationStatusProvider);
-        if (refreshedStatus.containsKey(LocationMessage.locationNotAllowed) ||
-            refreshedStatus.containsKey(
-              LocationMessage.locationNotAllowedEver,
-            )) {
-          return;
-        }
-      }
-
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!mounted) return;
-      if (!serviceEnabled) {
-        ref.read(locationStatusProvider.notifier).setStatus({
-          LocationMessage.locationDisabled: "الـ GPS معطل، يرجى تفعيله",
-        });
-        return;
-      }
-
-      final locationLocator = sl<LocationLocatorImpl>();
-      final pos = await locationLocator.determinePosition();
-      if (!mounted) return;
-
-      await pos.fold(
-        (failure) async {
-          if (!mounted) return;
-          final permission = await Geolocator.checkPermission();
-          if (!mounted) return;
-          ref.read(locationStatusProvider.notifier).setStatus({
-            permission == LocationPermission.deniedForever
-                    ? LocationMessage.locationNotAllowedEver
-                    : permission == LocationPermission.denied
-                    ? LocationMessage.locationNotAllowed
-                    : LocationMessage.error:
-                failure.message,
-          });
-        },
-        (position) async {
-          if (!mounted) return;
-          ref.read(userPositionProvider.notifier).state = position;
-          ref.read(locationStatusProvider.notifier).clearStatus();
-
-          final tz = (await FlutterTimezone.getLocalTimezone()).toString();
-          final recalculateUseCase = sl<RecalculateAndScheduleUseCase>();
-
-          await recalculateUseCase(
-            domain_loc.Location(
-              latitude: position.latitude,
-              longitude: position.longitude,
-              timezone: tz,
-            ),
-          );
-        },
-      );
-
-      if (!mounted) return;
-      ref.invalidate(selectedDatePrayerTimesProvider);
-      ref.invalidate(todayPrayerTimesProvider);
-      ref.invalidate(userAddressProvider);
-    }
-  }
+  Future<void> _recheckLocationOnResume() =>
+      _checkAndFetchLocation(refresh: true);
 
   @override
   Widget build(BuildContext context) {
@@ -237,16 +174,6 @@ class _PrayTimePageState extends ConsumerState<PrayTimePage>
                       Expanded(
                         child: prayerTimesAsync.when(
                           data: (entity) {
-                            if (entity != null) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (mounted) {
-                                  ref
-                                      .read(locationStatusProvider.notifier)
-                                      .clearStatus();
-                                }
-                              });
-                            }
-
                             if (entity == null) {
                               return _buildErrorState(
                                 error: "تعذر الحصول على مواقيت الصلاة",
@@ -345,7 +272,9 @@ class _PrayTimePageState extends ConsumerState<PrayTimePage>
                   data: (data) {
                     if (data != null) {
                       return Text(
-                        "${data.country} • ${data.locality}",
+                        [data.country, data.locality]
+                            .where((part) => part.isNotEmpty)
+                            .join(' • '),
                         style: TextStyle(
                           color: scheme.onSurfaceVariant,
                           fontSize: 11.5.sp,
@@ -374,6 +303,30 @@ class _PrayTimePageState extends ConsumerState<PrayTimePage>
                 ),
               ],
             ),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'تغيير الموقع',
+            icon: const Icon(Icons.edit_location_alt_outlined),
+            onSelected: (value) async {
+              if (value == 'manual') {
+                await _chooseManualLocation();
+              } else {
+                await sl<SharedPreferences>().setBool('manual_location', false);
+                if (mounted) {
+                  await _checkAndFetchLocation(refresh: true);
+                }
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: 'manual',
+                child: Text('تحديد المدينة يدويًا'),
+              ),
+              PopupMenuItem(
+                value: 'automatic',
+                child: Text('استخدام الموقع التلقائي'),
+              ),
+            ],
           ),
           // مؤشر اليوم الحالي
           if (!isCurrentDay)
@@ -1581,72 +1534,15 @@ class _PrayTimePageState extends ConsumerState<PrayTimePage>
       }
     }
 
-    if (networkState == NetworkInfoState.loading) {
-      return _buildSkeletonPrayerContent(context);
-    }
-
-    if (networkState == NetworkInfoState.notConnected) {
-      return _buildNoInternetWidget();
-    }
-
-    if (status.isEmpty) {
-      return _buildSkeletonPrayerContent(context);
-    }
-
-    if (status.keys.first == LocationMessage.locationAllowed) {
-      return _buildSkeletonPrayerContent(context);
-    }
-
-    return _buildActionErrorUI(context, status, technicalError: error);
-  }
-
-  Widget _buildNoInternetWidget() {
-    return Center(
-      child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 40.w),
-        padding: EdgeInsets.all(30.r),
-        decoration: BoxDecoration(
-          color: context.color.surface,
-          borderRadius: BorderRadius.circular(24.r),
-          border: Border.all(color: context.color.outlineVariant),
-          boxShadow: [
-            BoxShadow(
-              blurRadius: 20,
-              color: context.color.shadow.withValues(alpha: 0.08),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.wifi_off_rounded,
-              size: 64.r,
-              color: context.color.error,
-            ),
-            SizedBox(height: 16.h),
-            Text(
-              "لا يوجد اتصال بالإنترنت",
-              style: TextStyle(
-                color: context.color.onSurface,
-                fontSize: 18.sp,
-                fontFamily: "Cairo",
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              "سيتم التحديث تلقائياً عند عودة الاتصال",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: context.color.onSurface.withValues(alpha: 0.6),
-                fontSize: 13.sp,
-                fontFamily: "Cairo",
-              ),
-            ),
-          ],
-        ),
-      ),
+    return _buildActionErrorUI(
+      context,
+      status.isEmpty || status.containsKey(LocationMessage.locationAllowed)
+          ? {
+              LocationMessage.error:
+                  'تعذر عرض المواقيت. أعد تحديد الموقع أو اختر مدينتك يدويًا.',
+            }
+          : status,
+      technicalError: error,
     );
   }
 
@@ -1769,92 +1665,128 @@ class _PrayTimePageState extends ConsumerState<PrayTimePage>
         ),
       );
     }
-    return Text(
-      messageType == LocationMessage.locationDisabled
-          ? "سيتم التحديث تلقائياً عند تفعيل الـ GPS"
-          : "يجب منح أذن الوصول الى الموقع بشكل يدوي",
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        color: context.color.onSurfaceVariant,
-        fontSize: 14.sp,
-        fontFamily: "Cairo",
-      ),
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      alignment: WrapAlignment.center,
+      children: [
+        FilledButton.icon(
+          onPressed: () => _checkAndFetchLocation(refresh: true),
+          icon: const Icon(Icons.refresh),
+          label: const Text('إعادة المحاولة'),
+        ),
+        OutlinedButton.icon(
+          onPressed: _chooseManualLocation,
+          icon: const Icon(Icons.edit_location_alt_outlined),
+          label: const Text('تحديد المدينة يدويًا'),
+        ),
+      ],
     );
   }
 
   // ==========================================
   // دوال المساعدة للصلوات
   // ==========================================
-  Future<void> _checkAndFetchLocation() async {
-    final prefs = sl<SharedPreferences>();
-    final isLocationDeleted = prefs.getBool('is_location_deleted') ?? false;
+  Future<void> _checkAndFetchLocation({bool refresh = false}) {
+    return _locationTask ??= _fetchLocation(refresh: refresh).whenComplete(() {
+      _locationTask = null;
+    });
+  }
 
-    if (isLocationDeleted) {
+  Future<void> _fetchLocation({required bool refresh}) async {
+    if (!mounted) return;
+    final prefs = sl<SharedPreferences>();
+    if (prefs.getBool('is_location_deleted') == true) {
       if (!_hasShownLocationAlert) {
         _hasShownLocationAlert = true;
-        Future.microtask(() => _showLocationDeletedAlert());
+        _showLocationDeletedAlert();
       }
       return;
     }
-
-    final userPos = ref.read(userPositionProvider);
-
-    if (userPos == null) {
-      final status = ref.read(locationStatusProvider);
-      if (status.isEmpty) {
-        ref.invalidate(selectedDatePrayerTimesProvider);
-        ref.invalidate(todayPrayerTimesProvider);
-        await ref.read(locationStatusProvider.notifier).refreshStatus();
-        if (!mounted) return;
-      }
-
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!refresh && ref.read(userPositionProvider) != null) return;
+    ref.read(locationStatusProvider.notifier).setStatus({
+      LocationMessage.loading: 'جاري تحديد الموقع...',
+    });
+    try {
+      final result = await sl<LocationLocatorImpl>().determinePosition();
       if (!mounted) return;
-      if (!serviceEnabled) {
-        ref.read(locationStatusProvider.notifier).setStatus({
-          LocationMessage.locationDisabled: "الـ GPS معطل، يرجى تفعيله",
-        });
-        return;
-      }
-
-      ref.read(locationStatusProvider.notifier).setStatus({
-        LocationMessage.loading: "جاري تحديد موقعك الحالي...",
-      });
-
-      final locationLocator = sl<LocationLocatorImpl>();
-      final pos = await locationLocator.determinePosition();
-      if (!mounted) return;
-
-      await pos.fold(
+      await result.fold(
         (failure) async {
-          if (!mounted) return;
           ref.read(locationStatusProvider.notifier).setStatus({
             LocationMessage.error: failure.message,
           });
         },
         (position) async {
-          if (!mounted) return;
           ref.read(userPositionProvider.notifier).state = position;
-          ref.read(locationStatusProvider.notifier).clearStatus();
-
-          final tz = (await FlutterTimezone.getLocalTimezone()).toString();
-          final recalculateUseCase = sl<RecalculateAndScheduleUseCase>();
-
-          await recalculateUseCase(
-            domain_loc.Location(
-              latitude: position.latitude,
-              longitude: position.longitude,
-              timezone: tz,
-            ),
-          );
+          await _calculateForCoordinates(position.latitude, position.longitude);
+          if (mounted) {
+            ref.read(locationStatusProvider.notifier).clearStatus();
+          }
         },
       );
-
-      if (!mounted) return;
-      ref.invalidate(todayPrayerTimesProvider);
-      ref.invalidate(selectedDatePrayerTimesProvider);
-      ref.invalidate(userAddressProvider);
+    } catch (_) {
+      if (mounted) {
+        ref.read(locationStatusProvider.notifier).setStatus({
+          LocationMessage.error:
+              'تعذر تحديث المواقيت. أعد المحاولة أو حدد المدينة يدويًا.',
+        });
+      }
     }
+    if (!mounted) return;
+    ref.invalidate(todayPrayerTimesProvider);
+    ref.invalidate(selectedDatePrayerTimesProvider);
+    ref.invalidate(userAddressProvider);
+  }
+
+  Future<void> _chooseManualLocation() async {
+    final selection = await showDialog<ManualLocationSelection>(
+      context: context,
+      builder: (_) => const ManualLocationDialog(),
+    );
+    if (selection == null || !mounted) return;
+    await sl<LocationLocatorImpl>().saveManualLocation(
+      selection.latitude,
+      selection.longitude,
+      selection.city,
+    );
+    if (!mounted) return;
+    _hasShownLocationAlert = false;
+    final position = await sl<LocationLocatorImpl>().getLocationCoords();
+    if (!mounted) return;
+    ref.read(userPositionProvider.notifier).state = position;
+    ref.read(locationStatusProvider.notifier).setStatus({
+      LocationMessage.loading: 'جاري حساب المواقيت للموقع المختار...',
+    });
+    try {
+      await _calculateForCoordinates(selection.latitude, selection.longitude);
+      if (mounted) {
+        ref.read(locationStatusProvider.notifier).clearStatus();
+      }
+    } catch (_) {
+      if (mounted) {
+        ref.read(locationStatusProvider.notifier).setStatus({
+          LocationMessage.error:
+              'تم حفظ الموقع. تعذر تحديث المواقيت، أعد المحاولة.',
+        });
+      }
+    }
+    if (!mounted) return;
+    ref.invalidate(todayPrayerTimesProvider);
+    ref.invalidate(selectedDatePrayerTimesProvider);
+    ref.invalidate(userAddressProvider);
+  }
+
+  Future<void> _calculateForCoordinates(
+    double latitude,
+    double longitude,
+  ) async {
+    await sl<RecalculateAndScheduleUseCase>()(
+      domain_loc.Location(
+        latitude: latitude,
+        longitude: longitude,
+        timezone: (await FlutterTimezone.getLocalTimezone()).identifier,
+      ),
+    );
   }
 
   void _showLocationDeletedAlert() {
@@ -1882,45 +1814,11 @@ class _PrayTimePageState extends ConsumerState<PrayTimePage>
           FilledButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              sl<SharedPreferences>().setBool('is_location_deleted', false);
-
-              ref.read(locationStatusProvider.notifier).setStatus({
-                LocationMessage.loading: "جاري تحديد موقعك الحالي...",
-              });
-
-              final locationLocator = sl<LocationLocatorImpl>();
-              final pos = await locationLocator.determinePosition();
-              if (!mounted) return;
-
-              pos.fold(
-                (failure) {
-                  ref.read(locationStatusProvider.notifier).setStatus({
-                    LocationMessage.error: failure.message,
-                  });
-                },
-                (position) async {
-                  ref.read(userPositionProvider.notifier).state = position;
-                  ref.read(locationStatusProvider.notifier).clearStatus();
-
-                  final tz = (await FlutterTimezone.getLocalTimezone())
-                      .toString();
-                  final recalculateUseCase =
-                      sl<RecalculateAndScheduleUseCase>();
-
-                  await recalculateUseCase(
-                    domain_loc.Location(
-                      latitude: position.latitude,
-                      longitude: position.longitude,
-                      timezone: tz,
-                    ),
-                  );
-
-                  if (!mounted) return;
-                  ref.invalidate(todayPrayerTimesProvider);
-                  ref.invalidate(selectedDatePrayerTimesProvider);
-                  ref.invalidate(userAddressProvider);
-                },
+              await sl<SharedPreferences>().setBool(
+                'is_location_deleted',
+                false,
               );
+              if (mounted) await _checkAndFetchLocation(refresh: true);
             },
             child: const Text("تحديث الموقع"),
           ),

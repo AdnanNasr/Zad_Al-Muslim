@@ -105,7 +105,7 @@ Future<void> init() async {
   sl.registerLazySingleton<GetUserAddress>(() => GetUserAddress(sl()));
 
   // User Position
-  sl.registerLazySingleton<LocationLocator>(() => LocationLocatorImpl(sl()));
+  sl.registerLazySingleton<LocationLocator>(() => sl<LocationLocatorImpl>());
   sl.registerLazySingleton<LocationLocatorImpl>(
     () => LocationLocatorImpl(sl()),
   );

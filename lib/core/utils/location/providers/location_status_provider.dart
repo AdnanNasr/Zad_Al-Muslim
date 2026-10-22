@@ -88,7 +88,7 @@ class LocationStatusProvider
       case LocationMessage.loading:
         return "جاري التحميل";
       case LocationMessage.error:
-        return "افحص اتصالك بالإنترنت";
+        return "تعذر تحديد الموقع. أعد المحاولة أو حدد المدينة يدويًا.";
     }
   }
 }
