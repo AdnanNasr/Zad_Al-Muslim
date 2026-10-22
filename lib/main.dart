@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,10 +48,8 @@ void main() async {
   // ─── إنشاء حاوية Riverpod ────────────────────────────────────────
   final container = ProviderContainer();
 
-  // تحديث المواقيت من الموقع المحفوظ أثناء ظهور شاشة Splash.
-  final hasCachedLocation = await AppBootstrap.initCachedLocationAndPrayers(
-    container,
-  );
+  // قراءة الموقع محلياً فقط؛ الحساب والجدولة مؤجلان إلى ما بعد التهيئة.
+  final hasCachedLocation = await AppBootstrap.restoreCachedLocation(container);
   final hasSkippedLocationPrompt =
       await OnboardingInit.hasSkippedLocationPrompt();
 
@@ -71,5 +71,7 @@ void main() async {
 
   // ─── التهيئة المؤجلة: تعمل في الخلفية بعد ظهور الـ UI ───────────
   // لا نستخدم await هنا عمداً حتى لا تحجب runApp
-  AppBootstrap.initDeferred(container);
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(AppBootstrap.initDeferred(container));
+  });
 }

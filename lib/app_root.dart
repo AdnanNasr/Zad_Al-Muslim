@@ -1,5 +1,7 @@
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:zad_al_muslim/core/lifecycle/splash_startup.dart';
+import 'package:zad_al_muslim/core/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zad_al_muslim/app_bootstrap.dart';
@@ -26,7 +28,6 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import '../core/common/providers/theme_provider.dart';
 import '../core/common/providers/language_provider.dart';
 import '../features/quran/presentation/providers/mark.dart';
-import '../core/l10n/app_localizations.dart';
 import '../core/common/widgets/custom_navigation_bar.dart';
 import 'package:zad_al_muslim/core/services/app_update/app_update_gate.dart';
 
@@ -50,16 +51,18 @@ class _AppRootState extends ConsumerState<AppRoot> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try {
-        if (widget.shouldRequestLocation) {
-          await AppBootstrap.initLocationAndPrayers(
-            context: context,
-            container: ProviderScope.containerOf(context),
-          );
-        }
-      } finally {
-        FlutterNativeSplash.remove();
-      }
+      await finishSplashStartup(
+        removeSplash: FlutterNativeSplash.remove,
+        initializeLocation: () async {
+          if (!mounted) return;
+          if (widget.shouldRequestLocation) {
+            await AppBootstrap.initLocationAndPrayers(
+              context: context,
+              container: ProviderScope.containerOf(context),
+            );
+          }
+        },
+      );
     });
 
     Future.microtask(() async {

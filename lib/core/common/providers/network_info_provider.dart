@@ -18,6 +18,7 @@ class NetworkInfoNotifier extends StateNotifier<NetworkInfoState> {
 
   void _listenToConnectivity() {
     _subscription = InternetConnection().onStatusChange.listen((status) {
+      if (!mounted) return;
       if (status == InternetStatus.connected) {
         state = NetworkInfoState.connected;
         ref.read(locationStatusProvider.notifier).clearStatus();
@@ -35,6 +36,7 @@ class NetworkInfoNotifier extends StateNotifier<NetworkInfoState> {
 
   Future<bool> checkNetworkState() async {
     final isConnectionValid = await NetworkInfo().hasValidConnection();
+    if (!mounted) return isConnectionValid;
 
     if (isConnectionValid) {
       state = NetworkInfoState.connected;
@@ -53,6 +55,5 @@ class NetworkInfoNotifier extends StateNotifier<NetworkInfoState> {
 
 final networkInfoProvider =
     StateNotifierProvider<NetworkInfoNotifier, NetworkInfoState>((ref) {
-      ref.invalidate(locationStatusProvider);
       return NetworkInfoNotifier(ref);
     });

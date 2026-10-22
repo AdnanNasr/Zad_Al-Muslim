@@ -25,6 +25,7 @@ import 'package:zad_al_muslim/domain/usecases/recalculate_and_schedule_usecase.d
 import 'package:zad_al_muslim/domain/entities/location.dart' as domain_loc;
 import 'package:zad_al_muslim/core/utils/log/app_logger.dart';
 import 'package:zad_al_muslim/core/utils/notifications/notification_inbox_service.dart';
+import 'package:zad_al_muslim/features/pray_time/presentation/providers/pray_times_provider.dart';
 
 class AppBootstrap {
   /// ─────────────────────────────────────────────────────────────────
@@ -65,6 +66,8 @@ class AppBootstrap {
   /// استدعِها عبر: unawaited(AppBootstrap.initDeferred(container))
   /// ─────────────────────────────────────────────────────────────────
   static Future<void> initDeferred(ProviderContainer container) async {
+    // Lifecycle handling must survive audio/notification initialization failures.
+    WidgetsBinding.instance.addObserver(di.sl<AppLifecycleObserver>());
     try {
       // 1. Audio background — يُحتاج فقط عند بدء تشغيل صوت
       await JustAudioBackground.init(
@@ -81,12 +84,12 @@ class AppBootstrap {
       await NotificationSoundManager.ensureChannels(NotificationService.plugin);
       await di.sl<NotificationSchedulerImpl>().init();
 
-      // 3. Lifecycle observer
-      WidgetsBinding.instance.addObserver(di.sl<AppLifecycleObserver>());
-
       // 4. Quran Search Index — ثقيل (6236 آية) لكنه يعمل في isolate منفصل
       //    بدأنا بـ unawaited لأنه لا يؤثر على الـ UI
       QuranSearchIndexer.initialize();
+
+      // Scheduling uses initialized notification plugins and must not block Splash.
+      await initCachedLocationAndPrayers(container);
     } catch (e) {
       AppLogger.logger.e('خطأ في initDeferred: $e');
     }
@@ -107,6 +110,7 @@ class AppBootstrap {
     if (cachedPos != null) {
       container.read(userPositionProvider.notifier).state = cachedPos;
       await _calculatePrayers(cachedPos.latitude, cachedPos.longitude);
+      _refreshPrayerProviders(container);
       return null;
     }
 
@@ -122,6 +126,7 @@ class AppBootstrap {
       (position) async {
         container.read(userPositionProvider.notifier).state = position;
         await _calculatePrayers(position.latitude, position.longitude);
+        _refreshPrayerProviders(container);
         container.read(locationStatusProvider.notifier).setStatus({
           LocationMessage.locationAllowed: 'تم تحديد الموقع',
         });
@@ -130,24 +135,21 @@ class AppBootstrap {
     return error;
   }
 
-  /// يحدّث المواقيت من الموقع المحفوظ أثناء بقاء شاشة Splash ظاهرة.
+  /// يحدّث المواقيت من الموقع المحفوظ بعد إظهار الواجهة وتهيئة الإشعارات.
   /// لا يطلب أي إذن جديد، ويعيد true عند وجود موقع محفوظ.
   static Future<bool> initCachedLocationAndPrayers(
     ProviderContainer container,
   ) async {
-    final cachedPosition = await di
-        .sl<LocationLocatorImpl>()
-        .getLocationCoords();
-    if (cachedPosition == null) return false;
-
-    container.read(userPositionProvider.notifier).state = cachedPosition;
+    final hasCachedLocation = await restoreCachedLocation(container);
+    if (!hasCachedLocation) return false;
+    final cachedPosition = container.read(userPositionProvider)!;
     try {
       await _calculatePrayers(
         cachedPosition.latitude,
         cachedPosition.longitude,
       );
+      _refreshPrayerProviders(container);
     } catch (error, stackTrace) {
-      // الخطأ العابر في التحديث لا يستدعي عرض صفحة الأذونات مرة أخرى.
       AppLogger.logger.e(
         'تعذر تحديث مواقيت الصلاة من الموقع المحفوظ: $error',
         stackTrace: stackTrace,
@@ -156,11 +158,27 @@ class AppBootstrap {
     return true;
   }
 
+  /// Reads local coordinates only; never waits for GPS, networking or scheduling.
+  static Future<bool> restoreCachedLocation(ProviderContainer container) async {
+    final cachedPosition = await di
+        .sl<LocationLocatorImpl>()
+        .getLocationCoords();
+    if (cachedPosition == null) return false;
+
+    container.read(userPositionProvider.notifier).state = cachedPosition;
+    return true;
+  }
+
+  static void _refreshPrayerProviders(ProviderContainer container) {
+    container.invalidate(todayPrayerTimesProvider);
+    container.invalidate(selectedDatePrayerTimesProvider);
+  }
+
   static Future<void> _calculatePrayers(
     double latitude,
     double longitude,
   ) async {
-    final tzName = (await FlutterTimezone.getLocalTimezone()).toString();
+    final tzName = (await FlutterTimezone.getLocalTimezone()).identifier;
     await di.sl<RecalculateAndScheduleUseCase>()(
       domain_loc.Location(
         latitude: latitude,
