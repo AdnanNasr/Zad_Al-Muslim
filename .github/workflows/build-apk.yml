@@ -1,0 +1,56 @@
+name: Build Release APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: "3.9.2"
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate code (build_runner)
+        run: flutter pub run build_runner build --delete-conflicting-outputs
+
+      - name: Create a temporary CI signing key
+        run: |
+          keytool -genkeypair -v \
+            -keystore android/app/ci-release.jks \
+            -storealias ci \
+            -storepass ci-build-only \
+            -keypass ci-build-only \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=CI Build, OU=CI, O=Zad Al-Muslim, L=NA, S=NA, C=US"
+          cat > android/key.properties <<EOF
+          storePassword=ci-build-only
+          keyPassword=ci-build-only
+          keyAlias=ci
+          storeFile=ci-release.jks
+          EOF
+
+      - name: Build APK (release)
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zad-al-muslim-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
