@@ -269,4 +269,98 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storeOpenFailed => 'تعذر فتح صفحة التطبيق في Google Play.';
+
+  @override
+  String get ramadanToday => 'رمضان اليوم';
+
+  @override
+  String get ramadanPlan => 'خطة ختم القرآن';
+
+  @override
+  String get ramadanContinue => 'متابعة وردي';
+
+  @override
+  String get ramadanEvening => 'أذكار المساء';
+
+  @override
+  String get ramadanMaghrib => 'المغرب • الإفطار';
+
+  @override
+  String get ramadanFajr => 'فجر الغد';
+
+  @override
+  String get ramadanUnavailable =>
+      'المواقيت غير متاحة. تحقق من المدينة وإعدادات الصلاة.';
+
+  @override
+  String get ramadanDisabled => 'الميزات الموسمية غير مفعّلة';
+
+  @override
+  String get ramadanStart => 'صفحة البداية (1–604)';
+
+  @override
+  String get ramadanDuration => 'عدد الأيام (1–366)';
+
+  @override
+  String get ramadanSave => 'حفظ الخطة';
+
+  @override
+  String get ramadanRecord => 'تسجيل القراءة حتى الصفحة';
+
+  @override
+  String get ramadanRebalance => 'إعادة توزيع المتبقي من اليوم';
+
+  @override
+  String get ramadanDone => 'اكتملت الختمة';
+
+  @override
+  String get ramadanInvalid => 'تحقق من القيم وأعد المحاولة';
+
+  @override
+  String get ramadanReminders => 'تنبيهات رمضان';
+
+  @override
+  String get ramadanSuhoor => 'تذكير السحور';
+
+  @override
+  String get ramadanLead => 'دقائق قبل الفجر';
+
+  @override
+  String get ramadanReadingReminder => 'تذكير ورد القرآن';
+
+  @override
+  String get ramadanLastTen => 'العشر الأواخر';
+
+  @override
+  String get ramadanTimetable => 'إمساكية رمضان';
+
+  @override
+  String get ramadanDates =>
+      'تواريخ محلية؛ بداية رمضان تختلف بحسب البلد ولا يؤكدها التطبيق.';
+
+  @override
+  String get ramadanFajrLabel => 'الفجر';
+
+  @override
+  String get ramadanMaghribLabel => 'المغرب';
+
+  @override
+  String get ramadanSource => 'المصدر';
+
+  @override
+  String get ramadanContentNote =>
+      'نصوص عربية من مصادر التطبيق؛ لا تتوفر لها ترجمة موثقة.';
+
+  @override
+  String ramadanPortion(int start, int end) {
+    return 'ورد اليوم: الصفحات $start–$end';
+  }
+
+  @override
+  String get ramadanDayDone => 'أنجزت ورد اليوم';
+
+  @override
+  String ramadanPages(int start, int end) {
+    return 'الصفحات $start–$end';
+  }
 }

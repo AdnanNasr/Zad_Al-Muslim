@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'features/ramadan/ramadan_config.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -47,6 +48,7 @@ void main() async {
 
   // ─── إنشاء حاوية Riverpod ────────────────────────────────────────
   final container = ProviderContainer();
+  await container.read(ramadanFeaturesProvider.notifier).initialize();
 
   // قراءة الموقع محلياً فقط؛ الحساب والجدولة مؤجلان إلى ما بعد التهيئة.
   final hasCachedLocation = await AppBootstrap.restoreCachedLocation(container);

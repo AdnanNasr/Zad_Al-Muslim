@@ -1,3 +1,4 @@
+import 'features/ramadan/ramadan_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -69,6 +70,13 @@ class AppBootstrap {
     // Lifecycle handling must survive audio/notification initialization failures.
     WidgetsBinding.instance.addObserver(di.sl<AppLifecycleObserver>());
     try {
+      // 2. Notifications: تُهيأ في الخلفية بعد ظهور الشاشة
+      await NotificationService.init();
+      await di.sl<NotificationInboxService>().init();
+      await NotificationSoundManager.ensureChannels(NotificationService.plugin);
+      await di.sl<NotificationSchedulerImpl>().init();
+      container.read(ramadanNotificationsReadyProvider.notifier).state = true;
+
       // 1. Audio background — يُحتاج فقط عند بدء تشغيل صوت
       await JustAudioBackground.init(
         androidNotificationChannelId: 'com.ryanheise.bg_demo.channel.audio',
@@ -77,12 +85,6 @@ class AppBootstrap {
         androidStopForegroundOnPause: true,
         androidResumeOnClick: true,
       );
-
-      // 2. Notifications: تُهيأ في الخلفية بعد ظهور الشاشة
-      await NotificationService.init();
-      await di.sl<NotificationInboxService>().init();
-      await NotificationSoundManager.ensureChannels(NotificationService.plugin);
-      await di.sl<NotificationSchedulerImpl>().init();
 
       // 4. Quran Search Index — ثقيل (6236 آية) لكنه يعمل في isolate منفصل
       //    بدأنا بـ unawaited لأنه لا يؤثر على الـ UI

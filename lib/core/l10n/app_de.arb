@@ -158,5 +158,54 @@
   "updateApp": "App aktualisieren",
   "openGooglePlay": "Google Play öffnen",
   "updateFailed": "Das In-App-Update konnte nicht gestartet werden. Versuchen Sie es erneut oder öffnen Sie den Store.",
-  "storeOpenFailed": "Die App-Seite konnte in Google Play nicht geöffnet werden."
+  "storeOpenFailed": "Die App-Seite konnte in Google Play nicht geöffnet werden.",
+  "ramadanToday": "Ramadan heute",
+  "ramadanPlan": "Koran Leseplan",
+  "ramadanContinue": "Weiterlesen",
+  "ramadanEvening": "Abendgedenken",
+  "ramadanMaghrib": "Maghrib • Iftar",
+  "ramadanFajr": "Fajr morgen",
+  "ramadanUnavailable": "Zeiten nicht verfügbar. Stadt und Gebetseinstellungen prüfen.",
+  "ramadanDisabled": "Saisonale Funktionen sind deaktiviert",
+  "ramadanStart": "Startseite (1–604)",
+  "ramadanDuration": "Tage (1–366)",
+  "ramadanSave": "Plan speichern",
+  "ramadanRecord": "Gelesen bis Seite erfassen",
+  "ramadanRebalance": "Verbleibende Seiten ab heute verteilen",
+  "ramadanDone": "Lesung abgeschlossen",
+  "ramadanInvalid": "Werte prüfen und erneut versuchen",
+  "ramadanReminders": "Ramadan Erinnerungen",
+  "ramadanSuhoor": "Suhur Erinnerung",
+  "ramadanLead": "Minuten vor Fajr",
+  "ramadanReadingReminder": "Erinnerung an die Koranlesung",
+  "ramadanLastTen": "Die letzten zehn Nächte",
+  "ramadanTimetable": "Ramadan Gebetszeiten",
+  "ramadanDates": "Lokale Daten; der Ramadanbeginn variiert je nach Land und wird von der App nicht bestätigt.",
+  "ramadanFajrLabel": "Fajr",
+  "ramadanMaghribLabel": "Maghrib",
+  "ramadanSource": "Quelle",
+  "ramadanContentNote": "Arabische Texte aus den App Quellen; geprüfte Übersetzungen fehlen.",
+  "ramadanPortion": "Heute: Seiten {start}–{end}",
+  "@ramadanPortion": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanDayDone": "Heutige Lesung abgeschlossen",
+  "ramadanPages": "Seiten {start}–{end}",
+  "@ramadanPages": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  }
 }

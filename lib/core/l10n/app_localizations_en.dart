@@ -270,4 +270,98 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storeOpenFailed =>
       'The app page could not be opened in Google Play.';
+
+  @override
+  String get ramadanToday => 'Ramadan today';
+
+  @override
+  String get ramadanPlan => 'Quran reading plan';
+
+  @override
+  String get ramadanContinue => 'Continue reading';
+
+  @override
+  String get ramadanEvening => 'Evening remembrance';
+
+  @override
+  String get ramadanMaghrib => 'Maghrib • Iftar';
+
+  @override
+  String get ramadanFajr => 'Tomorrow’s Fajr';
+
+  @override
+  String get ramadanUnavailable =>
+      'Times unavailable. Check your city and prayer settings.';
+
+  @override
+  String get ramadanDisabled => 'Seasonal features are disabled';
+
+  @override
+  String get ramadanStart => 'Starting page (1–604)';
+
+  @override
+  String get ramadanDuration => 'Days (1–366)';
+
+  @override
+  String get ramadanSave => 'Save plan';
+
+  @override
+  String get ramadanRecord => 'Record reading through page';
+
+  @override
+  String get ramadanRebalance => 'Redistribute remaining pages from today';
+
+  @override
+  String get ramadanDone => 'Reading complete';
+
+  @override
+  String get ramadanInvalid => 'Check values and try again';
+
+  @override
+  String get ramadanReminders => 'Ramadan reminders';
+
+  @override
+  String get ramadanSuhoor => 'Suhoor reminder';
+
+  @override
+  String get ramadanLead => 'Minutes before Fajr';
+
+  @override
+  String get ramadanReadingReminder => 'Quran reading reminder';
+
+  @override
+  String get ramadanLastTen => 'The last ten nights';
+
+  @override
+  String get ramadanTimetable => 'Ramadan timetable';
+
+  @override
+  String get ramadanDates =>
+      'Local dates; Ramadan’s start varies by country and is not confirmed by the app.';
+
+  @override
+  String get ramadanFajrLabel => 'Fajr';
+
+  @override
+  String get ramadanMaghribLabel => 'Maghrib';
+
+  @override
+  String get ramadanSource => 'Source';
+
+  @override
+  String get ramadanContentNote =>
+      'Arabic texts from the app’s sources; verified translations are unavailable.';
+
+  @override
+  String ramadanPortion(int start, int end) {
+    return 'Today: pages $start–$end';
+  }
+
+  @override
+  String get ramadanDayDone => 'Today’s reading completed';
+
+  @override
+  String ramadanPages(int start, int end) {
+    return 'Pages $start–$end';
+  }
 }

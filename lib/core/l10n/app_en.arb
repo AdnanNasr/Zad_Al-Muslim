@@ -150,5 +150,54 @@
   "updateApp": "Update app",
   "openGooglePlay": "Open Google Play",
   "updateFailed": "The in-app update could not be started. Try again or open the store.",
-  "storeOpenFailed": "The app page could not be opened in Google Play."
+  "storeOpenFailed": "The app page could not be opened in Google Play.",
+  "ramadanToday": "Ramadan today",
+  "ramadanPlan": "Quran reading plan",
+  "ramadanContinue": "Continue reading",
+  "ramadanEvening": "Evening remembrance",
+  "ramadanMaghrib": "Maghrib • Iftar",
+  "ramadanFajr": "Tomorrow’s Fajr",
+  "ramadanUnavailable": "Times unavailable. Check your city and prayer settings.",
+  "ramadanDisabled": "Seasonal features are disabled",
+  "ramadanStart": "Starting page (1–604)",
+  "ramadanDuration": "Days (1–366)",
+  "ramadanSave": "Save plan",
+  "ramadanRecord": "Record reading through page",
+  "ramadanRebalance": "Redistribute remaining pages from today",
+  "ramadanDone": "Reading complete",
+  "ramadanInvalid": "Check values and try again",
+  "ramadanReminders": "Ramadan reminders",
+  "ramadanSuhoor": "Suhoor reminder",
+  "ramadanLead": "Minutes before Fajr",
+  "ramadanReadingReminder": "Quran reading reminder",
+  "ramadanLastTen": "The last ten nights",
+  "ramadanTimetable": "Ramadan timetable",
+  "ramadanDates": "Local dates; Ramadan’s start varies by country and is not confirmed by the app.",
+  "ramadanFajrLabel": "Fajr",
+  "ramadanMaghribLabel": "Maghrib",
+  "ramadanSource": "Source",
+  "ramadanContentNote": "Arabic texts from the app’s sources; verified translations are unavailable.",
+  "ramadanPortion": "Today: pages {start}–{end}",
+  "@ramadanPortion": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanDayDone": "Today’s reading completed",
+  "ramadanPages": "Pages {start}–{end}",
+  "@ramadanPages": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  }
 }

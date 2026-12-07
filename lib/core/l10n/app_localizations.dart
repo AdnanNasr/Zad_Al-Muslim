@@ -621,6 +621,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app page could not be opened in Google Play.'**
   String get storeOpenFailed;
+
+  /// No description provided for @ramadanToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan today'**
+  String get ramadanToday;
+
+  /// No description provided for @ramadanPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran reading plan'**
+  String get ramadanPlan;
+
+  /// No description provided for @ramadanContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get ramadanContinue;
+
+  /// No description provided for @ramadanEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening remembrance'**
+  String get ramadanEvening;
+
+  /// No description provided for @ramadanMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Maghrib • Iftar'**
+  String get ramadanMaghrib;
+
+  /// No description provided for @ramadanFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow’s Fajr'**
+  String get ramadanFajr;
+
+  /// No description provided for @ramadanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Times unavailable. Check your city and prayer settings.'**
+  String get ramadanUnavailable;
+
+  /// No description provided for @ramadanDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal features are disabled'**
+  String get ramadanDisabled;
+
+  /// No description provided for @ramadanStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting page (1–604)'**
+  String get ramadanStart;
+
+  /// No description provided for @ramadanDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Days (1–366)'**
+  String get ramadanDuration;
+
+  /// No description provided for @ramadanSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save plan'**
+  String get ramadanSave;
+
+  /// No description provided for @ramadanRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record reading through page'**
+  String get ramadanRecord;
+
+  /// No description provided for @ramadanRebalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Redistribute remaining pages from today'**
+  String get ramadanRebalance;
+
+  /// No description provided for @ramadanDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading complete'**
+  String get ramadanDone;
+
+  /// No description provided for @ramadanInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check values and try again'**
+  String get ramadanInvalid;
+
+  /// No description provided for @ramadanReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan reminders'**
+  String get ramadanReminders;
+
+  /// No description provided for @ramadanSuhoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhoor reminder'**
+  String get ramadanSuhoor;
+
+  /// No description provided for @ramadanLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes before Fajr'**
+  String get ramadanLead;
+
+  /// No description provided for @ramadanReadingReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran reading reminder'**
+  String get ramadanReadingReminder;
+
+  /// No description provided for @ramadanLastTen.
+  ///
+  /// In en, this message translates to:
+  /// **'The last ten nights'**
+  String get ramadanLastTen;
+
+  /// No description provided for @ramadanTimetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan timetable'**
+  String get ramadanTimetable;
+
+  /// No description provided for @ramadanDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Local dates; Ramadan’s start varies by country and is not confirmed by the app.'**
+  String get ramadanDates;
+
+  /// No description provided for @ramadanFajrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr'**
+  String get ramadanFajrLabel;
+
+  /// No description provided for @ramadanMaghribLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maghrib'**
+  String get ramadanMaghribLabel;
+
+  /// No description provided for @ramadanSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get ramadanSource;
+
+  /// No description provided for @ramadanContentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic texts from the app’s sources; verified translations are unavailable.'**
+  String get ramadanContentNote;
+
+  /// No description provided for @ramadanPortion.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: pages {start}–{end}'**
+  String ramadanPortion(int start, int end);
+
+  /// No description provided for @ramadanDayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s reading completed'**
+  String get ramadanDayDone;
+
+  /// No description provided for @ramadanPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages {start}–{end}'**
+  String ramadanPages(int start, int end);
 }
 
 class _AppLocalizationsDelegate

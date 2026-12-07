@@ -159,5 +159,54 @@
   "updateApp": "تحديث التطبيق",
   "openGooglePlay": "فتح Google Play",
   "updateFailed": "تعذر بدء التحديث الداخلي. يمكنك المحاولة مجددًا أو فتح المتجر.",
-  "storeOpenFailed": "تعذر فتح صفحة التطبيق في Google Play."
+  "storeOpenFailed": "تعذر فتح صفحة التطبيق في Google Play.",
+  "ramadanToday": "رمضان اليوم",
+  "ramadanPlan": "خطة ختم القرآن",
+  "ramadanContinue": "متابعة وردي",
+  "ramadanEvening": "أذكار المساء",
+  "ramadanMaghrib": "المغرب • الإفطار",
+  "ramadanFajr": "فجر الغد",
+  "ramadanUnavailable": "المواقيت غير متاحة. تحقق من المدينة وإعدادات الصلاة.",
+  "ramadanDisabled": "الميزات الموسمية غير مفعّلة",
+  "ramadanStart": "صفحة البداية (1–604)",
+  "ramadanDuration": "عدد الأيام (1–366)",
+  "ramadanSave": "حفظ الخطة",
+  "ramadanRecord": "تسجيل القراءة حتى الصفحة",
+  "ramadanRebalance": "إعادة توزيع المتبقي من اليوم",
+  "ramadanDone": "اكتملت الختمة",
+  "ramadanInvalid": "تحقق من القيم وأعد المحاولة",
+  "ramadanReminders": "تنبيهات رمضان",
+  "ramadanSuhoor": "تذكير السحور",
+  "ramadanLead": "دقائق قبل الفجر",
+  "ramadanReadingReminder": "تذكير ورد القرآن",
+  "ramadanLastTen": "العشر الأواخر",
+  "ramadanTimetable": "إمساكية رمضان",
+  "ramadanDates": "تواريخ محلية؛ بداية رمضان تختلف بحسب البلد ولا يؤكدها التطبيق.",
+  "ramadanFajrLabel": "الفجر",
+  "ramadanMaghribLabel": "المغرب",
+  "ramadanSource": "المصدر",
+  "ramadanContentNote": "نصوص عربية من مصادر التطبيق؛ لا تتوفر لها ترجمة موثقة.",
+  "ramadanPortion": "ورد اليوم: الصفحات {start}–{end}",
+  "@ramadanPortion": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanDayDone": "أنجزت ورد اليوم",
+  "ramadanPages": "الصفحات {start}–{end}",
+  "@ramadanPages": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  }
 }

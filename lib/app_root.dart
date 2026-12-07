@@ -1,3 +1,4 @@
+import 'features/ramadan/ramadan_widgets.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:zad_al_muslim/core/lifecycle/splash_startup.dart';
@@ -128,7 +129,10 @@ class _AppRootState extends ConsumerState<AppRoot> {
     return MaterialApp(
       navigatorKey: appNavigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,
-      builder: BotToastInit(),
+      builder: (context, child) => BotToastInit()(
+        context,
+        RamadanRuntime(child: child ?? const SizedBox.shrink()),
+      ),
       navigatorObservers: [BotToastNavigatorObserver()],
       debugShowCheckedModeBanner: false,
 
@@ -145,6 +149,14 @@ class _AppRootState extends ConsumerState<AppRoot> {
       initialRoute: "/",
 
       routes: {
+        '/ramadan': (_) => const RamadanGuard(child: RamadanHomePage()),
+        '/ramadan/plan': (_) => const RamadanGuard(child: ReadingPlanPage()),
+        '/ramadan/reminders': (_) =>
+            const RamadanGuard(child: RamadanRemindersPage()),
+        '/ramadan/timetable': (_) =>
+            const RamadanGuard(child: RamadanTimetablePage()),
+        '/ramadan/last-ten': (_) =>
+            const RamadanGuard(lastTen: true, child: RamadanLastTenPage()),
         "/": (_) => AppUpdateGate(
           child: widget.hasSeenOnboarding
               ? const CustomNavigationBar()
