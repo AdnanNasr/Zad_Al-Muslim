@@ -1,3 +1,4 @@
+import 'package:zad_al_muslim/features/ramadan/ramadan_components.dart';
 import 'package:zad_al_muslim/features/ramadan/ramadan_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,6 +50,7 @@ class _HomePageState extends ConsumerState<HomePage>
   Widget build(BuildContext context) {
     final sections = <Widget>[
       const HomeHeader(),
+      const RamadanHomeDecoration(),
       const NextPrayerCard(),
       const RamadanTodayCard(),
       ReadingProgressCard(onTap: (mark) => _openQuran(context, mark)),

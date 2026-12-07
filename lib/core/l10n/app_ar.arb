@@ -186,7 +186,7 @@
   "ramadanMaghribLabel": "المغرب",
   "ramadanSource": "المصدر",
   "ramadanContentNote": "نصوص عربية من مصادر التطبيق؛ لا تتوفر لها ترجمة موثقة.",
-  "ramadanPortion": "ورد اليوم: الصفحات {start}–{end}",
+  "ramadanPortion": "ورد اليوم: من الصفحة {start} إلى {end}",
   "@ramadanPortion": {
     "placeholders": {
       "start": {
@@ -198,7 +198,7 @@
     }
   },
   "ramadanDayDone": "أنجزت ورد اليوم",
-  "ramadanPages": "الصفحات {start}–{end}",
+  "ramadanPages": "الصفحات من {start} إلى {end}",
   "@ramadanPages": {
     "placeholders": {
       "start": {
@@ -208,5 +208,27 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ramadanExplore": "مساحة رمضان",
+  "ramadanHours": "ساعة",
+  "ramadanMinutes": "دقيقة",
+  "ramadanSeconds": "ثانية",
+  "ramadanPlanHint": "ورد واضح، وخطوة أقرب إلى الختمة",
+  "ramadanRemindersHint": "السحور والقرآن، في الوقت المناسب لك",
+  "ramadanTimetableHint": "الفجر والمغرب في مدينتك",
+  "ramadanLastTenHint": "دعاء وذكر وفضل ليلة القدر",
+  "ramadanPlanIntro": "اختر من أين تبدأ، وكم يومًا يناسبك. سنوزّع لك الصفحات المتبقية.",
+  "ramadanNewPlan": "ابدأ خطتك",
+  "ramadanPlanSettings": "تعديل الخطة",
+  "ramadanSchedule": "جدول القراءة",
+  "ramadanScheduleHint": "تصفّح ورد الأيام القادمة",
+  "ramadanMarkDone": "أتممت ورد اليوم",
+  "ramadanOtherPages": "تسجيل صفحات أخرى",
+  "ramadanProgressSaved": "تم حفظ تقدّمك، تقبّل الله منك",
+  "ramadanTodayLabel": "اليوم",
+  "ramadanReadingPosition": "موضع القراءة",
+  "ramadanSaveProgress": "حفظ التقدّم",
+  "ramadanReminderHint": "يمكنك تشغيل كل تنبيه بشكل مستقل عن تنبيهات الصلاة.",
+  "ramadanPickTime": "اختيار الوقت",
+  "ramadanUndo": "تراجع"
 }

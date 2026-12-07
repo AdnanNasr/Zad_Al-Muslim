@@ -795,6 +795,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pages {start}–{end}'**
   String ramadanPages(int start, int end);
+
+  /// No description provided for @ramadanExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Ramadan'**
+  String get ramadanExplore;
+
+  /// No description provided for @ramadanHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get ramadanHours;
+
+  /// No description provided for @ramadanMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get ramadanMinutes;
+
+  /// No description provided for @ramadanSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds'**
+  String get ramadanSeconds;
+
+  /// No description provided for @ramadanPlanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A little reading, every day'**
+  String get ramadanPlanHint;
+
+  /// No description provided for @ramadanRemindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhoor and Quran, at your own time'**
+  String get ramadanRemindersHint;
+
+  /// No description provided for @ramadanTimetableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr and Maghrib in your city'**
+  String get ramadanTimetableHint;
+
+  /// No description provided for @ramadanLastTenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer, remembrance and Laylat al-Qadr'**
+  String get ramadanLastTenHint;
+
+  /// No description provided for @ramadanPlanIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a starting page and duration. We’ll divide the remaining pages for you.'**
+  String get ramadanPlanIntro;
+
+  /// No description provided for @ramadanNewPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your plan'**
+  String get ramadanNewPlan;
+
+  /// No description provided for @ramadanPlanSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust plan'**
+  String get ramadanPlanSettings;
+
+  /// No description provided for @ramadanSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading schedule'**
+  String get ramadanSchedule;
+
+  /// No description provided for @ramadanScheduleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See your upcoming reading'**
+  String get ramadanScheduleHint;
+
+  /// No description provided for @ramadanMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark today as read'**
+  String get ramadanMarkDone;
+
+  /// No description provided for @ramadanOtherPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Record other pages'**
+  String get ramadanOtherPages;
+
+  /// No description provided for @ramadanProgressSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress saved'**
+  String get ramadanProgressSaved;
+
+  /// No description provided for @ramadanTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get ramadanTodayLabel;
+
+  /// No description provided for @ramadanReadingPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading position'**
+  String get ramadanReadingPosition;
+
+  /// No description provided for @ramadanSaveProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Save progress'**
+  String get ramadanSaveProgress;
+
+  /// No description provided for @ramadanReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each reminder is independent of your prayer notifications.'**
+  String get ramadanReminderHint;
+
+  /// No description provided for @ramadanPickTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get ramadanPickTime;
+
+  /// No description provided for @ramadanUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get ramadanUndo;
 }
 
 class _AppLocalizationsDelegate

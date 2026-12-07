@@ -364,4 +364,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String ramadanPages(int start, int end) {
     return 'Pages $start–$end';
   }
+
+  @override
+  String get ramadanExplore => 'Explore Ramadan';
+
+  @override
+  String get ramadanHours => 'Hours';
+
+  @override
+  String get ramadanMinutes => 'Minutes';
+
+  @override
+  String get ramadanSeconds => 'Seconds';
+
+  @override
+  String get ramadanPlanHint => 'A little reading, every day';
+
+  @override
+  String get ramadanRemindersHint => 'Suhoor and Quran, at your own time';
+
+  @override
+  String get ramadanTimetableHint => 'Fajr and Maghrib in your city';
+
+  @override
+  String get ramadanLastTenHint => 'Prayer, remembrance and Laylat al-Qadr';
+
+  @override
+  String get ramadanPlanIntro =>
+      'Choose a starting page and duration. We’ll divide the remaining pages for you.';
+
+  @override
+  String get ramadanNewPlan => 'Start your plan';
+
+  @override
+  String get ramadanPlanSettings => 'Adjust plan';
+
+  @override
+  String get ramadanSchedule => 'Reading schedule';
+
+  @override
+  String get ramadanScheduleHint => 'See your upcoming reading';
+
+  @override
+  String get ramadanMarkDone => 'Mark today as read';
+
+  @override
+  String get ramadanOtherPages => 'Record other pages';
+
+  @override
+  String get ramadanProgressSaved => 'Progress saved';
+
+  @override
+  String get ramadanTodayLabel => 'Today';
+
+  @override
+  String get ramadanReadingPosition => 'Reading position';
+
+  @override
+  String get ramadanSaveProgress => 'Save progress';
+
+  @override
+  String get ramadanReminderHint =>
+      'Each reminder is independent of your prayer notifications.';
+
+  @override
+  String get ramadanPickTime => 'Choose a time';
+
+  @override
+  String get ramadanUndo => 'Undo';
 }

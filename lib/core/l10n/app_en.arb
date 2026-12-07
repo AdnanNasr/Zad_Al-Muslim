@@ -199,5 +199,27 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ramadanExplore": "Explore Ramadan",
+  "ramadanHours": "Hours",
+  "ramadanMinutes": "Minutes",
+  "ramadanSeconds": "Seconds",
+  "ramadanPlanHint": "A little reading, every day",
+  "ramadanRemindersHint": "Suhoor and Quran, at your own time",
+  "ramadanTimetableHint": "Fajr and Maghrib in your city",
+  "ramadanLastTenHint": "Prayer, remembrance and Laylat al-Qadr",
+  "ramadanPlanIntro": "Choose a starting page and duration. We’ll divide the remaining pages for you.",
+  "ramadanNewPlan": "Start your plan",
+  "ramadanPlanSettings": "Adjust plan",
+  "ramadanSchedule": "Reading schedule",
+  "ramadanScheduleHint": "See your upcoming reading",
+  "ramadanMarkDone": "Mark today as read",
+  "ramadanOtherPages": "Record other pages",
+  "ramadanProgressSaved": "Progress saved",
+  "ramadanTodayLabel": "Today",
+  "ramadanReadingPosition": "Reading position",
+  "ramadanSaveProgress": "Save progress",
+  "ramadanReminderHint": "Each reminder is independent of your prayer notifications.",
+  "ramadanPickTime": "Choose a time",
+  "ramadanUndo": "Undo"
 }

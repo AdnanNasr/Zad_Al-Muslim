@@ -207,5 +207,27 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ramadanExplore": "Ramadan entdecken",
+  "ramadanHours": "Stunden",
+  "ramadanMinutes": "Minuten",
+  "ramadanSeconds": "Sekunden",
+  "ramadanPlanHint": "Jeden Tag ein Stück weiterlesen",
+  "ramadanRemindersHint": "Suhur und Koran zu deiner Zeit",
+  "ramadanTimetableHint": "Fajr und Maghrib in deiner Stadt",
+  "ramadanLastTenHint": "Bittgebete und die Nacht der Bestimmung",
+  "ramadanPlanIntro": "Wähle Startseite und Dauer. Wir teilen die übrigen Seiten für dich auf.",
+  "ramadanNewPlan": "Deinen Plan starten",
+  "ramadanPlanSettings": "Plan anpassen",
+  "ramadanSchedule": "Leseübersicht",
+  "ramadanScheduleHint": "Deine nächsten Leseabschnitte",
+  "ramadanMarkDone": "Heutige Lesung abhaken",
+  "ramadanOtherPages": "Andere Seiten erfassen",
+  "ramadanProgressSaved": "Fortschritt gespeichert",
+  "ramadanTodayLabel": "Heute",
+  "ramadanReadingPosition": "Leseposition",
+  "ramadanSaveProgress": "Fortschritt speichern",
+  "ramadanReminderHint": "Jede Erinnerung ist unabhängig von deinen Gebetsbenachrichtigungen.",
+  "ramadanPickTime": "Uhrzeit wählen",
+  "ramadanUndo": "Rückgängig"
 }

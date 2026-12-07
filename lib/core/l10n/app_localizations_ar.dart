@@ -353,7 +353,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String ramadanPortion(int start, int end) {
-    return 'ورد اليوم: الصفحات $start–$end';
+    return 'ورد اليوم: من الصفحة $start إلى $end';
   }
 
   @override
@@ -361,6 +361,74 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String ramadanPages(int start, int end) {
-    return 'الصفحات $start–$end';
+    return 'الصفحات من $start إلى $end';
   }
+
+  @override
+  String get ramadanExplore => 'مساحة رمضان';
+
+  @override
+  String get ramadanHours => 'ساعة';
+
+  @override
+  String get ramadanMinutes => 'دقيقة';
+
+  @override
+  String get ramadanSeconds => 'ثانية';
+
+  @override
+  String get ramadanPlanHint => 'ورد واضح، وخطوة أقرب إلى الختمة';
+
+  @override
+  String get ramadanRemindersHint => 'السحور والقرآن، في الوقت المناسب لك';
+
+  @override
+  String get ramadanTimetableHint => 'الفجر والمغرب في مدينتك';
+
+  @override
+  String get ramadanLastTenHint => 'دعاء وذكر وفضل ليلة القدر';
+
+  @override
+  String get ramadanPlanIntro =>
+      'اختر من أين تبدأ، وكم يومًا يناسبك. سنوزّع لك الصفحات المتبقية.';
+
+  @override
+  String get ramadanNewPlan => 'ابدأ خطتك';
+
+  @override
+  String get ramadanPlanSettings => 'تعديل الخطة';
+
+  @override
+  String get ramadanSchedule => 'جدول القراءة';
+
+  @override
+  String get ramadanScheduleHint => 'تصفّح ورد الأيام القادمة';
+
+  @override
+  String get ramadanMarkDone => 'أتممت ورد اليوم';
+
+  @override
+  String get ramadanOtherPages => 'تسجيل صفحات أخرى';
+
+  @override
+  String get ramadanProgressSaved => 'تم حفظ تقدّمك، تقبّل الله منك';
+
+  @override
+  String get ramadanTodayLabel => 'اليوم';
+
+  @override
+  String get ramadanReadingPosition => 'موضع القراءة';
+
+  @override
+  String get ramadanSaveProgress => 'حفظ التقدّم';
+
+  @override
+  String get ramadanReminderHint =>
+      'يمكنك تشغيل كل تنبيه بشكل مستقل عن تنبيهات الصلاة.';
+
+  @override
+  String get ramadanPickTime => 'اختيار الوقت';
+
+  @override
+  String get ramadanUndo => 'تراجع';
 }
