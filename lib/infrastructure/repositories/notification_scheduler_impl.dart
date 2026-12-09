@@ -103,6 +103,7 @@ class NotificationSchedulerImpl implements INotificationScheduler {
       }
     }
     await _adhanAlarms.cancelAll();
+    await sl<NotificationInboxService>().replaceOneTimeSchedules([]);
   }
 
   @override

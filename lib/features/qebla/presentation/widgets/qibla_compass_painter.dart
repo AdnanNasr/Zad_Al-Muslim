@@ -15,11 +15,16 @@ class QiblaCompassPainter extends CustomPainter {
   /// لون نص الاتجاهات (N, S, E, W)
   final Color labelColor;
 
+  final Color accentColor;
+  final Color hubColor;
+
   const QiblaCompassPainter({
     required this.needleAngleRad,
     required this.qiblaColor,
     required this.ringColor,
     required this.labelColor,
+    required this.accentColor,
+    required this.hubColor,
   });
 
   @override
@@ -175,7 +180,7 @@ class QiblaCompassPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(boxRect, Radius.circular(boxSize * 0.15)),
       Paint()
-        ..color = const Color(0xFFD4AF37)
+        ..color = accentColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = boxSize * 0.12,
     );
@@ -185,7 +190,7 @@ class QiblaCompassPainter extends CustomPainter {
       Offset(-boxSize / 2 + 1, iconY - boxSize * 0.15),
       Offset(boxSize / 2 - 1, iconY - boxSize * 0.15),
       Paint()
-        ..color = const Color(0xFFD4AF37)
+        ..color = accentColor
         ..strokeWidth = boxSize * 0.08,
     );
 
@@ -195,7 +200,7 @@ class QiblaCompassPainter extends CustomPainter {
   /// النقطة المركزية
   void _drawCenterDot(Canvas canvas, Offset center) {
     canvas.drawCircle(center, 8, Paint()..color = qiblaColor);
-    canvas.drawCircle(center, 4, Paint()..color = Colors.white);
+    canvas.drawCircle(center, 4, Paint()..color = hubColor);
   }
 
   @override
@@ -203,5 +208,7 @@ class QiblaCompassPainter extends CustomPainter {
       oldDelegate.needleAngleRad != needleAngleRad ||
       oldDelegate.qiblaColor != qiblaColor ||
       oldDelegate.ringColor != ringColor ||
-      oldDelegate.labelColor != labelColor;
+      oldDelegate.labelColor != labelColor ||
+      oldDelegate.accentColor != accentColor ||
+      oldDelegate.hubColor != hubColor;
 }

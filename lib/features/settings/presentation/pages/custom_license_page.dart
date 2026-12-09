@@ -1,180 +1,117 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:zad_al_muslim/core/common/widgets/page_header.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../widgets/preference_components.dart';
 
-class CustomLicensePage extends StatefulWidget {
-  const CustomLicensePage({super.key});
-
-  @override
-  State<CustomLicensePage> createState() => _CustomLicensePageState();
-}
-
-class _CustomLicensePageState extends State<CustomLicensePage> {
-  late final Future<Map<String, List<LicenseEntry>>> _licensesFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _licensesFuture = _getLicenses();
-  }
-
-  Future<Map<String, List<LicenseEntry>>> _getLicenses() async {
-    final Map<String, List<LicenseEntry>> packages = {};
-    final licenses = await LicenseRegistry.licenses.toList();
-    for (final license in licenses) {
-      for (final package in license.packages) {
-        packages.putIfAbsent(package, () => []).add(license);
+final settingsLicensesProvider =
+    FutureProvider<Map<String, List<LicenseEntry>>>((ref) async {
+      final packages = <String, List<LicenseEntry>>{};
+      await for (final license in LicenseRegistry.licenses) {
+        for (final package in license.packages) {
+          packages.putIfAbsent(package, () => []).add(license);
+        }
       }
-    }
-    return packages;
-  }
+      return packages;
+    });
 
+class CustomLicensePage extends ConsumerWidget {
+  const CustomLicensePage({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context)!;
+    final licenses = ref.watch(settingsLicensesProvider);
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const PageHeader(
-              tooltip: 'العودة',
-              icon: Icons.verified_user_outlined,
-              title: 'التراخيص',
-              subTitle: 'التراخيص مفتوحة المصدر',
-            ),
-            Expanded(
-              child: FutureBuilder<Map<String, List<LicenseEntry>>>(
-                future: _licensesFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snapshot.hasError) {
-                    return const Center(child: Text('خطأ في تحميل التراخيص'));
-                  }
-                  if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return const Center(
-                      child: Text('لم يتم العثور على تراخيص'),
-                    );
-                  }
-
-                  final packages = snapshot.data!;
-                  final packageNames = packages.keys.toList()..sort();
-
-                  return Scrollbar(
-                    trackVisibility: true,
-                    thumbVisibility: true,
-                    interactive: true,
-                    child: ListView.builder(
-                      itemCount: packageNames.length,
-                      itemBuilder: (context, index) {
-                        final packageName = packageNames[index];
-                        final packageLicenses = packages[packageName]!;
-
-                        return ListTile(
-                          title: Text(
-                            packageName,
-                            style: TextStyle(fontSize: 16.sp),
-                          ),
-                          subtitle: Text(
-                            '${packageLicenses.length} ${packageLicenses.length == 1 ? "ترخيص" : "تراخيص"}',
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              color: Theme.of(
-                                context,
-                              ).textTheme.bodySmall?.color,
-                            ),
-                          ),
-                          trailing: Icon(Icons.arrow_forward_ios, size: 16.w),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => PackageLicenseDetailPage(
-                                  packageName: packageName,
-                                  licenses: packageLicenses,
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
+      appBar: AppBar(title: Text(l.settingsLicenses)),
+      body: licenses.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(
+          child: TextButton.icon(
+            onPressed: () => ref.invalidate(settingsLicensesProvider),
+            icon: const Icon(Icons.refresh),
+            label: Text(l.settingsRetry),
+          ),
+        ),
+        data: (packages) {
+          final names = packages.keys.toList()..sort();
+          if (names.isEmpty) return Center(child: Text(l.settingsNoLicenses));
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 840),
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: names.length,
+                itemBuilder: (context, index) => PreferenceTile(
+                  title: names[index],
+                  icon: Icons.code_rounded,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => PackageLicenseDetailPage(
+                        packageName: names[index],
+                        licenses: packages[names[index]]!,
+                      ),
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 }
 
 class PackageLicenseDetailPage extends StatelessWidget {
-  final String packageName;
-  final List<LicenseEntry> licenses;
-
   const PackageLicenseDetailPage({
     super.key,
     required this.packageName,
     required this.licenses,
   });
-
+  final String packageName;
+  final List<LicenseEntry> licenses;
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            PageHeader(tooltip: 'العودة', title: packageName),
-            Expanded(
-              child: ListView.separated(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                itemCount: licenses.length,
-                separatorBuilder: (context, index) => Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                  child: const Divider(),
-                ),
-                itemBuilder: (context, index) {
-                  final license = licenses[index];
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: license.paragraphs.map((p) {
-                      if (p.indent == LicenseParagraph.centeredIndent) {
-                        return Padding(
-                          padding: EdgeInsets.only(top: 8.h),
-                          child: Center(
-                            child: Text(
-                              p.text,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        );
-                      }
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          top: 8.h,
-                          left: p.indent * 10.0,
-                        ),
-                        child: Text(
-                          p.text,
-                          style: const TextStyle(height: 1.5),
-                          textAlign: TextAlign.left,
-                          textDirection: TextDirection.ltr,
-                        ),
-                      );
-                    }).toList(),
-                  );
-                },
-              ),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(packageName)),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 840),
+        child: SelectionArea(
+          child: ListView.separated(
+            padding: const EdgeInsets.all(20),
+            itemCount: licenses.length,
+            separatorBuilder: (_, _) => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Divider(),
             ),
-          ],
+            itemBuilder: (context, index) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final paragraph in licenses[index].paragraphs)
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      top: 8,
+                      start: paragraph.indent < 0
+                          ? 0
+                          : (paragraph.indent * 10.0).clamp(0, 40),
+                    ),
+                    child: Text(
+                      paragraph.text,
+                      textDirection: TextDirection.ltr,
+                      textAlign:
+                          paragraph.indent == LicenseParagraph.centeredIndent
+                          ? TextAlign.center
+                          : TextAlign.start,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(height: 1.6),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

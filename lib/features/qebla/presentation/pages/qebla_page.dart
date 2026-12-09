@@ -587,6 +587,8 @@ class _CompassWidget extends StatelessWidget {
                 qiblaColor: qiblaColor,
                 ringColor: ringColor,
                 labelColor: labelColor,
+                accentColor: context.color.secondary,
+                hubColor: context.color.surface,
               ),
             ),
           ),

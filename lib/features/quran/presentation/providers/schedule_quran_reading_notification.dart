@@ -1,3 +1,4 @@
+import 'package:zad_al_muslim/core/utils/notifications/notification_work_queue.dart';
 import 'dart:math';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -36,6 +37,14 @@ class ScheduleQuranReadingNotification {
   static Future<void> updateSchedule({
     required bool isEnabled,
     required String? timeString,
+  }) => NotificationWorkQueue.run(
+    'updateSchedule',
+    () => _updateSchedule(isEnabled: isEnabled, timeString: timeString),
+  );
+
+  static Future<void> _updateSchedule({
+    required bool isEnabled,
+    required String? timeString,
   }) async {
     final notifications = NotificationService.plugin;
 
@@ -64,7 +73,7 @@ class ScheduleQuranReadingNotification {
           .firstOrNull;
 
       if (fajr != null) {
-        final fajrLocal = fajr.time;
+        final fajrLocal = fajr.time.toLocal();
         // حساب الفجر والدقائق
         targetHour = fajrLocal.hour;
         targetMinute = fajrLocal.minute;
@@ -96,7 +105,14 @@ class ScheduleQuranReadingNotification {
     );
 
     if (scheduledDate.isBefore(nowTz)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
+      scheduledDate = tz.TZDateTime(
+        tz.local,
+        nowTz.year,
+        nowTz.month,
+        nowTz.day + 1,
+        targetHour,
+        targetMinute,
+      );
     }
 
     await notifications.zonedSchedule(

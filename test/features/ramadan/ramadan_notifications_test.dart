@@ -1,3 +1,5 @@
+import 'package:zad_al_muslim/core/di/injection_container.dart';
+import 'package:zad_al_muslim/core/utils/notifications/notification_inbox_service.dart';
 import 'package:zad_al_muslim/infrastructure/repositories/notification_scheduler_impl.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +37,16 @@ class RecordingNotifications extends Fake
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(tz.initializeTimeZones);
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    sl.registerSingleton<NotificationInboxService>(
+      NotificationInboxService(await SharedPreferences.getInstance()),
+    );
+  });
+  tearDown(() async {
+    sl<NotificationInboxService>().notifications.dispose();
+    await sl.reset();
+  });
   final now = DateTime(2027, 2, 8);
   final days = List.generate(
     7,
@@ -149,6 +161,39 @@ void main() {
         reading: '',
       );
       expect(plugin.pending.keys, [202702081]);
+    },
+  );
+  test(
+    'No seasonal schedules survive outside Ramadan even if remote config remains enabled',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'ramadan_suhoor': true,
+        'ramadan_reading': true,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final plugin = RecordingNotifications();
+      plugin.pending[730000] = {};
+      final scheduler = RamadanNotificationScheduler(
+        plugin: plugin,
+        preferences: prefs,
+        clock: () => DateTime(2026, 12, 9),
+      );
+      await scheduler.update(
+        true,
+        [
+          RamadanDay(
+            DateTime(2026, 12, 9),
+            DateTime(2026, 12, 9, 5),
+            DateTime(2026, 12, 9, 18),
+          ),
+        ],
+        title: '',
+        suhoor: '',
+        reading: '',
+      );
+      expect(plugin.pending.keys, [202702081]);
+      expect(prefs.getBool('ramadan_suhoor'), true);
+      expect(prefs.getBool('ramadan_reading'), true);
     },
   );
 }

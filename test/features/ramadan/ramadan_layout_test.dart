@@ -79,9 +79,7 @@ void main() {
       locale: Locale(locale),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: dark
-          ? AppTheme.dark(AppTheme.defaultPrimary)
-          : AppTheme.light(AppTheme.defaultPrimary),
+      theme: dark ? AppTheme.dark : AppTheme.light,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(
           context,
@@ -131,6 +129,29 @@ void main() {
       );
     }
   }
+  testWidgets('countdown stays readable with the dark application theme', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(const Scaffold(body: RamadanTodayCard()), dark: true),
+    );
+    await tester.pumpAndSettle();
+    final digits = find.text('02');
+    final text = tester.widget<Text>(digits);
+    final panel = tester.widget<Container>(
+      find.ancestor(of: digits, matching: find.byType(Container)).first,
+    );
+    final background = (panel.decoration! as BoxDecoration).color!;
+    final foregroundLuminance = text.style!.color!.computeLuminance();
+    final backgroundLuminance = background.computeLuminance();
+    final lighter = foregroundLuminance > backgroundLuminance
+        ? foregroundLuminance
+        : backgroundLuminance;
+    final darker = foregroundLuminance < backgroundLuminance
+        ? foregroundLuminance
+        : backgroundLuminance;
+    expect((lighter + .05) / (darker + .05), greaterThanOrEqualTo(4.5));
+  });
   testWidgets('ornaments disappear immediately when Ramadan is disabled', (
     tester,
   ) async {

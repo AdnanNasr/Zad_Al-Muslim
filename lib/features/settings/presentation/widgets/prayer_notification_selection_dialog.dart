@@ -1,3 +1,4 @@
+import 'package:zad_al_muslim/core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad_al_muslim/core/extensions/color_ext.dart';
@@ -31,6 +32,29 @@ class PrayerNotificationSelectionDialog extends ConsumerStatefulWidget {
 
 class _PrayerNotificationSelectionDialogState
     extends ConsumerState<PrayerNotificationSelectionDialog> {
+  bool _busy = false;
+
+  Future<bool> _change(Future<void> Function() action) async {
+    if (_busy) return false;
+    setState(() => _busy = true);
+    try {
+      await action();
+      if (mounted) _invalidateProviders(ref);
+      return true;
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.notificationsError),
+          ),
+        );
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _save() async {
     if (widget._settings != null &&
         widget._mode != null &&
@@ -40,12 +64,12 @@ class _PrayerNotificationSelectionDialogState
         AdhanReciterCatalog.byId(widget.reciterId),
       );
       await sl<ScheduleNotificationsUseCase>()(force: true);
-      if (mounted) Navigator.pop(context);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final appSettings = ref.watch(appSettingsProvider);
     final appSettingsNotifier = ref.read(appSettingsProvider.notifier);
 
@@ -53,9 +77,9 @@ class _PrayerNotificationSelectionDialogState
 
     return AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      title: const Text(
-        'تخصيص إشعارات الصلوات',
-        style: TextStyle(
+      title: Text(
+        l.notificationsCustomize,
+        style: const TextStyle(
           fontFamily: 'Cairo',
           fontSize: 20,
           fontWeight: FontWeight.w600,
@@ -67,61 +91,55 @@ class _PrayerNotificationSelectionDialogState
           children: [
             _buildCheckboxTile(
               context,
-              title: 'صلاة الفجر',
+              title: l.fajer,
               value: appSettings.fajrNotificationEnabled,
               onChanged: (val) async {
-                await appSettingsNotifier.toggleFajrNotification();
-                _invalidateProviders(ref);
+                await _change(appSettingsNotifier.toggleFajrNotification);
               },
             ),
 
             _buildCheckboxTile(
               context,
-              title: 'شروق الشمس',
+              title: l.prayerSunrise,
               value: appSettings.sunriseNotificationEnabled,
               onChanged: (val) async {
-                await appSettingsNotifier.toggleSunriseNotification();
-                _invalidateProviders(ref);
+                await _change(appSettingsNotifier.toggleSunriseNotification);
               },
             ),
 
             _buildCheckboxTile(
               context,
-              title: 'صلاة الظهر',
+              title: l.duhur,
               value: appSettings.dhuhrNotificationEnabled,
               onChanged: (val) async {
-                await appSettingsNotifier.toggleDhuhrNotification();
-                _invalidateProviders(ref);
+                await _change(appSettingsNotifier.toggleDhuhrNotification);
               },
             ),
 
             _buildCheckboxTile(
               context,
-              title: 'صلاة العصر',
+              title: l.asr,
               value: appSettings.asrNotificationEnabled,
               onChanged: (val) async {
-                await appSettingsNotifier.toggleAsrNotification();
-                _invalidateProviders(ref);
+                await _change(appSettingsNotifier.toggleAsrNotification);
               },
             ),
 
             _buildCheckboxTile(
               context,
-              title: 'صلاة المغرب',
+              title: l.magrib,
               value: appSettings.maghribNotificationEnabled,
               onChanged: (val) async {
-                await appSettingsNotifier.toggleMaghribNotification();
-                _invalidateProviders(ref);
+                await _change(appSettingsNotifier.toggleMaghribNotification);
               },
             ),
 
             _buildCheckboxTile(
               context,
-              title: 'صلاة العشاء',
+              title: l.esha,
               value: appSettings.ishaNotificationEnabled,
               onChanged: (val) async {
-                await appSettingsNotifier.toggleIshaNotification();
-                _invalidateProviders(ref);
+                await _change(appSettingsNotifier.toggleIshaNotification);
               },
             ),
 
@@ -131,9 +149,9 @@ class _PrayerNotificationSelectionDialogState
               DropdownButtonFormField<String>(
                 initialValue: widget.reciterId,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'المؤذن',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l.notificationsReciter,
+                  border: const OutlineInputBorder(),
                 ),
                 items: AdhanReciterCatalog.reciters
                     .map(
@@ -169,13 +187,15 @@ class _PrayerNotificationSelectionDialogState
               context.color.onSurface,
             ),
           ),
-          onPressed: () {
-            _save();
-            Navigator.pop(context);
-          },
-          child: const Text(
-            'إغلاق',
-            style: TextStyle(
+          onPressed: _busy
+              ? null
+              : () async {
+                  final success = await _change(_save);
+                  if (success && context.mounted) Navigator.pop(context);
+                },
+          child: Text(
+            l.homeClose,
+            style: const TextStyle(
               fontFamily: 'Cairo',
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -202,7 +222,7 @@ class _PrayerNotificationSelectionDialogState
         ),
       ),
       value: value,
-      onChanged: onChanged,
+      onChanged: _busy ? null : onChanged,
       activeColor: context.color.primary,
       contentPadding: EdgeInsets.zero,
       dense: true,

@@ -1,4 +1,3 @@
-import 'package:zad_al_muslim/core/common/providers/theme_provider.dart';
 import 'package:zad_al_muslim/core/extensions/color_ext.dart';
 
 import 'ramadan_components.dart';
@@ -103,8 +102,7 @@ class RamadanTodayCard extends ConsumerWidget {
     }
     final l = AppLocalizations.of(context)!;
     final c = Theme.of(context).colorScheme;
-    final themeMode = ref.watch(themeProvider);
-    final isDark = themeMode.isDark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = ref.watch(prayerClockProvider).value ?? DateTime.now();
     final dayState = ref.watch(ramadanDaysProvider);
     final days = dayState.isLoading || dayState.hasError
@@ -201,19 +199,16 @@ class RamadanTodayCard extends ConsumerWidget {
                         _CountdownCell(
                           value: remaining.inHours,
                           label: l.ramadanHours,
-                          themeMode: themeMode,
                         ),
                         const SizedBox(width: 8),
                         _CountdownCell(
                           value: remaining.inMinutes.remainder(60),
                           label: l.ramadanMinutes,
-                          themeMode: themeMode,
                         ),
                         const SizedBox(width: 8),
                         _CountdownCell(
                           value: remaining.inSeconds.remainder(60),
                           label: l.ramadanSeconds,
-                          themeMode: themeMode,
                         ),
                       ],
                     ),
@@ -264,22 +259,15 @@ class RamadanTodayCard extends ConsumerWidget {
 }
 
 class _CountdownCell extends StatelessWidget {
-  const _CountdownCell({
-    required this.value,
-    required this.label,
-    required this.themeMode,
-  });
+  const _CountdownCell({required this.value, required this.label});
   final int value;
   final String label;
-  final ThemeMode themeMode;
   @override
   Widget build(BuildContext context) => Expanded(
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
       decoration: BoxDecoration(
-        color: themeMode.isDark
-            ? context.color.primaryContainer
-            : context.color.surface.withValues(alpha: .8),
+        color: context.color.primaryContainer,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -291,7 +279,7 @@ class _CountdownCell extends StatelessWidget {
               height: 1.2,
               fontWeight: FontWeight.w800,
               fontFeatures: const [FontFeature.tabularFigures()],
-              color: themeMode.isDark ? context.color.onPrimary : context.color.primary,
+              color: context.color.onPrimaryContainer,
             ),
           ),
           const SizedBox(height: 4),
@@ -299,7 +287,7 @@ class _CountdownCell extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 11,
-              color: themeMode.isDark ? context.color.onPrimary : context.color.onSurfaceVariant,
+              color: context.color.onPrimaryContainer,
             ),
             textAlign: TextAlign.center,
           ),

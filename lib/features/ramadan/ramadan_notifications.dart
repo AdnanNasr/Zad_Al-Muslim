@@ -1,3 +1,4 @@
+import 'package:hijri/hijri_calendar.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +30,7 @@ class RamadanNotificationScheduler {
   final DateTime Function() _clock;
   int _revision = 0;
   Future<void> _queue = Future.value();
+  Future<void> get settled => _queue;
   Future<void> update(
     bool enabled,
     List<RamadanDay> days, {
@@ -49,9 +51,11 @@ class RamadanNotificationScheduler {
           if (!enabled || revision != _revision) return;
           final prefs = _preferences ?? sl<SharedPreferences>();
           final now = _clock();
+          if (HijriCalendar.fromDate(now).hMonth != 9) return;
           for (var i = 0; i < 7; i++) {
             final day = i < days.length ? days[i] : null;
             if (day == null) break;
+            if (HijriCalendar.fromDate(day.date).hMonth != 9) continue;
             final times = <DateTime?>[
               prefs.getBool('ramadan_suhoor') == true
                   ? day.fajr?.subtract(

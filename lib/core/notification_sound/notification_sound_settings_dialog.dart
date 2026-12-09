@@ -1,3 +1,4 @@
+import 'package:zad_al_muslim/core/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zad_al_muslim/core/di/injection_container.dart';
@@ -9,6 +10,7 @@ class NotificationSoundSettingsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final mode = NotificationSoundManager.prayerAudioMode(
       sl<SharedPreferences>(),
     );
@@ -16,46 +18,44 @@ class NotificationSoundSettingsDialog extends StatelessWidget {
         <({NotificationSoundChannel channel, String title, String subtitle})>[
           (
             channel: NotificationSoundManager.prayerChannelFor(mode),
-            title: 'مواقيت الصلاة',
+            title: l.pray_times,
             subtitle: switch (mode) {
-              PrayerNotificationAudioMode.adhan =>
-                'صوت الأذان: لا يُضاف صوت إشعار',
+              PrayerNotificationAudioMode.adhan => l.notificationsAdhan,
               PrayerNotificationAudioMode.silentVibration =>
-                'اهتزاز صامت: لا يُشغّل صوت',
-              PrayerNotificationAudioMode.notification =>
-                'صوت إشعار: يحدده نظام Android',
+                l.notificationsVibrate,
+              PrayerNotificationAudioMode.notification => l.notificationsTone,
             },
           ),
           (
             channel: NotificationSoundManager.quranReading,
-            title: 'الورد القرآني',
-            subtitle: 'يحدده نظام Android',
+            title: l.notificationsQuran,
+            subtitle: l.notificationsSoundsHint,
           ),
           (
             channel: NotificationSoundManager.morningAdkar,
-            title: 'أذكار الصباح',
-            subtitle: 'يحدده نظام Android',
+            title: l.notificationsMorning,
+            subtitle: l.notificationsSoundsHint,
           ),
           (
             channel: NotificationSoundManager.eveningAdkar,
-            title: 'أذكار المساء',
-            subtitle: 'يحدده نظام Android',
+            title: l.notificationsEvening,
+            subtitle: l.notificationsSoundsHint,
           ),
         ];
 
     return AlertDialog(
-      title: const Text(
-        'أصوات الإشعارات',
-        style: TextStyle(fontFamily: 'Cairo'),
+      title: Text(
+        l.notificationsSoundChannels,
+        style: const TextStyle(fontFamily: 'Cairo'),
       ),
       content: SizedBox(
         width: double.maxFinite,
         child: ListView(
           shrinkWrap: true,
           children: [
-            const Text(
-              'يُدار اختيار الصوت من إعدادات Android الخاصة بكل نوع إشعار.',
-              style: TextStyle(fontFamily: 'Cairo'),
+            Text(
+              l.notificationsSoundsHint,
+              style: const TextStyle(fontFamily: 'Cairo'),
             ),
             const SizedBox(height: 8),
             ...entries.map(
@@ -79,13 +79,13 @@ class NotificationSoundSettingsDialog extends StatelessWidget {
         ),
       ),
       actions: [
-        const TextButton(
+        TextButton(
           onPressed: NotificationSoundManager.openAppNotificationSettings,
-          child: Text('إعدادات إشعارات التطبيق'),
+          child: Text(l.notificationsSystemSettings),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('إغلاق'),
+          child: Text(l.homeClose),
         ),
       ],
     );

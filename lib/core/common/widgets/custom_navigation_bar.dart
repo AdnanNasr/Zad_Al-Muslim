@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zad_al_muslim/core/extensions/color_ext.dart';
 import 'package:zad_al_muslim/core/l10n/app_localizations.dart';
-import 'package:zad_al_muslim/core/common/providers/theme_provider.dart';
 import 'package:zad_al_muslim/core/common/pages/home/home_page.dart';
 import 'package:zad_al_muslim/core/utils/notifications/notification_tap_handler.dart';
 import 'package:zad_al_muslim/core/utils/notifications/pending_notification_navigation.dart';
@@ -38,83 +36,36 @@ class _CustomNavigationBarState extends ConsumerState<CustomNavigationBar> {
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = ref.watch(themeProvider);
-    final isLight = themeMode == ThemeMode.light;
-    final themeColor = Theme.of(context).colorScheme;
     final local = AppLocalizations.of(context)!;
-    Color getInactiveColor() {
-      return themeColor.onSurface.withValues(alpha: .8);
-    }
-
     return Scaffold(
       extendBody: true,
       body: IndexedStack(index: _currentIndex, children: _pages),
-      bottomNavigationBar: ClipRRect(
-        child: Container(
-          decoration: BoxDecoration(
-            color: (isLight ? themeColor.surface : themeColor.surface),
-          ),
-          child: NavigationBarTheme(
-            data: NavigationBarThemeData(
-              indicatorColor: themeColor.primary.withValues(alpha: 0.15),
-              labelTextStyle: WidgetStateProperty.resolveWith((states) {
-                final isSelected = states.contains(WidgetState.selected);
-                return TextStyle(
-                  fontSize: 12.sp,
-                  fontFamily: "Cairo",
-                  fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
-                  color: isSelected ? themeColor.primary : getInactiveColor(),
-                );
-              }),
-              labelPadding: EdgeInsets.zero,
-              height: 65.h,
-            ),
-            child: NavigationBar(
-              backgroundColor: Colors.transparent,
-              elevation: 10,
-              surfaceTintColor: context.color.surfaceContainerHighest,
-              overlayColor: WidgetStatePropertyAll<Color>(
-                context.color.surfaceContainerHighest,
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.color.outlineVariant)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: NavigationBar(
+            selectedIndex: _currentIndex,
+            onDestinationSelected: (index) {
+              setState(() => _currentIndex = index);
+            },
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home_rounded),
+                label: local.home,
               ),
-              selectedIndex: _currentIndex,
-              onDestinationSelected: (index) {
-                setState(() => _currentIndex = index);
-              },
-              destinations: [
-                _buildDestination(
-                  icon: Icons.home_outlined,
-                  activeIcon: Icons.home_rounded,
-                  label: local.home,
-                  inactiveColor: getInactiveColor(),
-                ),
-                _buildDestination(
-                  icon: Icons.settings,
-                  activeIcon: Icons.settings_rounded,
-                  label: local.settings,
-                  inactiveColor: getInactiveColor(),
-                ),
-              ],
-            ),
+              NavigationDestination(
+                icon: const Icon(Icons.settings_outlined),
+                selectedIcon: const Icon(Icons.settings_rounded),
+                label: local.settings,
+              )
+            ],
           ),
         ),
       ),
-    );
-  }
-
-  NavigationDestination _buildDestination({
-    required IconData icon,
-    required IconData activeIcon,
-    required String label,
-    required Color inactiveColor,
-  }) {
-    return NavigationDestination(
-      icon: Icon(icon, color: inactiveColor, size: 22.sp),
-      selectedIcon: Icon(
-        activeIcon,
-        color: Theme.of(context).colorScheme.primary,
-        size: 24.sp,
-      ),
-      label: label,
     );
   }
 }

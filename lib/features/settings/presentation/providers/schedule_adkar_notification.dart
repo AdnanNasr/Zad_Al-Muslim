@@ -1,3 +1,4 @@
+import 'package:zad_al_muslim/core/utils/notifications/notification_work_queue.dart';
 import 'dart:math';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -46,6 +47,14 @@ class ScheduleAdkarNotification {
   static Future<void> updateMorningSchedule({
     required bool isEnabled,
     required String? timeString,
+  }) => NotificationWorkQueue.run(
+    'updateMorningSchedule',
+    () => _updateMorningSchedule(isEnabled: isEnabled, timeString: timeString),
+  );
+
+  static Future<void> _updateMorningSchedule({
+    required bool isEnabled,
+    required String? timeString,
   }) async {
     final notifications = NotificationService.plugin;
 
@@ -74,7 +83,7 @@ class ScheduleAdkarNotification {
           .firstOrNull;
 
       if (fajr != null) {
-        final fajrLocal = fajr.time;
+        final fajrLocal = fajr.time.toLocal();
         targetHour = fajrLocal.hour;
         targetMinute = fajrLocal.minute;
       } else {
@@ -97,7 +106,14 @@ class ScheduleAdkarNotification {
     );
 
     if (scheduledDate.isBefore(nowTz)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
+      scheduledDate = tz.TZDateTime(
+        tz.local,
+        nowTz.year,
+        nowTz.month,
+        nowTz.day + 1,
+        targetHour,
+        targetMinute,
+      );
     }
 
     await notifications.zonedSchedule(
@@ -132,6 +148,14 @@ class ScheduleAdkarNotification {
   static Future<void> updateEveningSchedule({
     required bool isEnabled,
     required String? timeString,
+  }) => NotificationWorkQueue.run(
+    'updateEveningSchedule',
+    () => _updateEveningSchedule(isEnabled: isEnabled, timeString: timeString),
+  );
+
+  static Future<void> _updateEveningSchedule({
+    required bool isEnabled,
+    required String? timeString,
   }) async {
     final notifications = NotificationService.plugin;
 
@@ -160,7 +184,7 @@ class ScheduleAdkarNotification {
           .firstOrNull;
 
       if (maghrib != null) {
-        final maghribLocal = maghrib.time;
+        final maghribLocal = maghrib.time.toLocal();
         targetHour = maghribLocal.hour;
         targetMinute = maghribLocal.minute;
       } else {
@@ -183,7 +207,14 @@ class ScheduleAdkarNotification {
     );
 
     if (scheduledDate.isBefore(nowTz)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
+      scheduledDate = tz.TZDateTime(
+        tz.local,
+        nowTz.year,
+        nowTz.month,
+        nowTz.day + 1,
+        targetHour,
+        targetMinute,
+      );
     }
 
     await notifications.zonedSchedule(

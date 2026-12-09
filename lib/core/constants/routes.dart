@@ -4,7 +4,6 @@ class Routes {
   static const String quranPages = "/quran_pages";
   static const String selectSurahPage = "/select_surah_page";
   static const String settingsPage = "/settings_page";
-  static const String changeAppColorPage = "/change_app_color_page";
   static const String tafseerPage = "/tafseer_page";
   static const String appInfo = "/app_info";
   static const String onboardingPage = "/onboarding";
