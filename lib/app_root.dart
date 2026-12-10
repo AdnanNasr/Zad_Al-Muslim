@@ -1,3 +1,4 @@
+import 'features/ramadan/ramadan_widgets.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:zad_al_muslim/core/lifecycle/splash_startup.dart';
@@ -8,7 +9,6 @@ import 'package:zad_al_muslim/app_bootstrap.dart';
 import 'package:zad_al_muslim/core/common/pages/home/home_page.dart';
 import 'package:zad_al_muslim/core/common/pages/notifications_page.dart';
 import 'package:zad_al_muslim/core/themes/app_theme.dart';
-import 'package:zad_al_muslim/core/themes/theme_notifier.dart';
 import 'package:zad_al_muslim/features/adkar/presentation/pages/adkar_page.dart';
 import 'package:zad_al_muslim/features/hadith/presentation/pages/hadith_page.dart';
 import 'package:zad_al_muslim/features/pray_time/presentation/pages/pray_time_page.dart';
@@ -19,7 +19,6 @@ import 'package:zad_al_muslim/features/quran/presentation/pages/select_surah_pag
 import 'package:zad_al_muslim/features/quran_moratal/presentation/pages/quran_moratal_page.dart';
 import 'package:zad_al_muslim/features/quran_moratal/presentation/providers/moratal_download_provider.dart';
 import 'package:zad_al_muslim/features/settings/presentation/pages/app_info.dart';
-import 'package:zad_al_muslim/features/settings/presentation/pages/change_app_color_page.dart';
 import 'package:zad_al_muslim/features/settings/presentation/pages/settings_page.dart';
 import 'package:zad_al_muslim/features/splash/presentation/pages/onboarding/onboarding_page.dart';
 import 'package:zad_al_muslim/features/tafsser/presentation/pages/tafseer_page.dart';
@@ -67,7 +66,6 @@ class _AppRootState extends ConsumerState<AppRoot> {
 
     Future.microtask(() async {
       await ref.read(themeProvider.notifier).loadTheme();
-      await ref.read(userThemeProvider.notifier).loadScheme();
       await ref.read(languageProvider.notifier).loadlang();
       await ref.read(marksProvder.notifier).loadMarks();
     });
@@ -80,10 +78,13 @@ class _AppRootState extends ConsumerState<AppRoot> {
 
         align: const Alignment(0, 0.9),
         toastBuilder: (cancelFunc) {
+          final colors = Theme.of(
+            appNavigatorKey.currentContext ?? context,
+          ).colorScheme;
           return Card(
             margin: EdgeInsets.all(16.w),
 
-            color: const Color(0xFF1B8A5A),
+            color: colors.primaryContainer,
 
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14.r),
@@ -93,19 +94,19 @@ class _AppRootState extends ConsumerState<AppRoot> {
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.download_done_rounded,
-                    color: Colors.white,
+                    color: colors.onPrimaryContainer,
                     size: 22,
                   ),
                   SizedBox(width: 10.w),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'اكتمل التحميل! يمكنك الاستماع بدون إنترنت الآن. ✅',
                       style: TextStyle(
                         fontFamily: 'Cairo',
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: colors.onPrimaryContainer,
                         fontSize: 13,
                       ),
                     ),
@@ -123,12 +124,14 @@ class _AppRootState extends ConsumerState<AppRoot> {
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeProvider);
     final language = ref.watch(languageProvider);
-    final userColor = ref.watch(userThemeProvider);
 
     return MaterialApp(
       navigatorKey: appNavigatorKey,
       scaffoldMessengerKey: scaffoldMessengerKey,
-      builder: BotToastInit(),
+      builder: (context, child) => BotToastInit()(
+        context,
+        RamadanRuntime(child: child ?? const SizedBox.shrink()),
+      ),
       navigatorObservers: [BotToastNavigatorObserver()],
       debugShowCheckedModeBanner: false,
 
@@ -138,13 +141,21 @@ class _AppRootState extends ConsumerState<AppRoot> {
 
       themeMode: themeMode,
 
-      theme: AppTheme.light(userColor),
-      darkTheme: AppTheme.dark(userColor),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       themeAnimationDuration: const Duration(milliseconds: 320),
       themeAnimationCurve: Curves.easeOutCubic,
       initialRoute: "/",
 
       routes: {
+        '/ramadan': (_) => const RamadanGuard(child: RamadanHomePage()),
+        '/ramadan/plan': (_) => const RamadanGuard(child: ReadingPlanPage()),
+        '/ramadan/reminders': (_) =>
+            const RamadanGuard(child: RamadanRemindersPage()),
+        '/ramadan/timetable': (_) =>
+            const RamadanGuard(child: RamadanTimetablePage()),
+        '/ramadan/last-ten': (_) =>
+            const RamadanGuard(lastTen: true, child: RamadanLastTenPage()),
         "/": (_) => AppUpdateGate(
           child: widget.hasSeenOnboarding
               ? const CustomNavigationBar()
@@ -156,7 +167,6 @@ class _AppRootState extends ConsumerState<AppRoot> {
         "/quran_settings_page": (_) => const QuranSettingsPage(),
         "/select_surah_page": (_) => const SelectSurahPage(),
         "/settings_page": (_) => const SettingsPage(),
-        "/change_app_color_page": (_) => const ChangeAppColorPage(),
         "/tafseer_page": (_) => const TafseerPage(),
         "/app_info": (_) => const AppInfo(),
         "/sunah_page": (_) => const HadithPage(),

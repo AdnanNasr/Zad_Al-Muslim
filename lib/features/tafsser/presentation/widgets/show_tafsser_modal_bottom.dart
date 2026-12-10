@@ -14,7 +14,7 @@ Future<dynamic> showTafsserModalBottom(
   int verseNumber,
   String bookId,
 ) async {
-  final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+  final colors = context.color;
   final Color bgColor = context.color.surfaceContainerLowest;
   final Color surfaceContainer = context.color.surface;
   final Color textColor = context.color.onSurface;
@@ -67,7 +67,9 @@ Future<dynamic> showTafsserModalBottom(
                             child: Column(
                               // mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                Center(child: _buildHandle(isDarkMode)),
+                                Center(
+                                  child: _buildHandle(colors.outlineVariant),
+                                ),
 
                                 // الهيدر: العنوان واختيار الكتاب
                                 Padding(
@@ -94,9 +96,7 @@ Future<dynamic> showTafsserModalBottom(
                                         style: MenuStyle(
                                           backgroundColor:
                                               WidgetStateProperty.all(
-                                                isDarkMode
-                                                    ? const Color(0xFF2C2C2C)
-                                                    : Colors.white,
+                                                colors.surfaceContainerHigh,
                                               ),
                                           shape: WidgetStateProperty.all(
                                             RoundedRectangleBorder(
@@ -123,10 +123,7 @@ Future<dynamic> showTafsserModalBottom(
                                               Icons.keyboard_arrow_down_rounded,
                                               size: 20,
                                             ),
-                                            style: _buttonStyle(
-                                              context,
-                                              isDarkMode,
-                                            ),
+                                            style: _buttonStyle(colors),
                                           );
                                         },
                                         menuChildren: booksAsync.when(
@@ -136,9 +133,9 @@ Future<dynamic> showTafsserModalBottom(
                                                 padding: EdgeInsets.all(12.r),
                                                 child: Text(
                                                   failure.message,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontFamily: 'Cairo',
-                                                    color: Colors.red,
+                                                    color: colors.error,
                                                   ),
                                                 ),
                                               ),
@@ -301,11 +298,7 @@ Future<dynamic> showTafsserModalBottom(
                                           20.r,
                                         ),
                                         border: Border.all(
-                                          color: isDarkMode
-                                              ? Colors.white10
-                                              : Colors.black.withValues(
-                                                  alpha: 0.05,
-                                                ),
+                                          color: colors.outlineVariant,
                                         ),
                                       ),
                                       child: SelectableText(
@@ -354,26 +347,23 @@ Future<dynamic> showTafsserModalBottom(
   );
 }
 
-Widget _buildHandle(bool isDarkMode) => Container(
+Widget _buildHandle(Color color) => Container(
   width: 45.w,
   height: 4.h,
   margin: EdgeInsets.symmetric(vertical: 12.h),
   decoration: BoxDecoration(
-    color: isDarkMode ? Colors.white24 : Colors.black12,
+    color: color,
     borderRadius: BorderRadius.circular(10),
   ),
 );
 
-ButtonStyle _buttonStyle(BuildContext context, bool isDarkMode) =>
-    OutlinedButton.styleFrom(
-      foregroundColor: isDarkMode ? Colors.white70 : const Color(0xFF5D4037),
-      side: BorderSide(color: isDarkMode ? Colors.white24 : Colors.black12),
-      backgroundColor: isDarkMode
-          ? Colors.white.withValues(alpha: 0.05)
-          : Colors.white.withValues(alpha: 0.3),
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 0),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-    );
+ButtonStyle _buttonStyle(ColorScheme colors) => OutlinedButton.styleFrom(
+  foregroundColor: colors.onSurface,
+  side: BorderSide(color: colors.outlineVariant),
+  backgroundColor: colors.surfaceContainerLow,
+  padding: EdgeInsets.symmetric(horizontal: 10.w),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+);
 
 /// Delegate بسيط لهيدر ثابت (بدون Collapse/Shrink)، يبقى بنفس الارتفاع دوماً.
 class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {

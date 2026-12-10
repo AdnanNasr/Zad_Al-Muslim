@@ -1,3 +1,6 @@
+import 'package:zad_al_muslim/core/utils/log/app_logger.dart';
+import 'package:zad_al_muslim/core/utils/notifications/notification_work_queue.dart';
+import 'package:zad_al_muslim/domain/usecases/schedule_notifications_usecase.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:zad_al_muslim/core/di/injection_container.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,8 +54,10 @@ class AppSettings {
     int? madhabIndex,
     bool? morningAdkarReminder,
     String? morningAdkarTime,
+    bool clearMorningAdkarTime = false,
     bool? eveningAdkarReminder,
     String? eveningAdkarTime,
+    bool clearEveningAdkarTime = false,
     bool? fajrNotificationEnabled,
     bool? sunriseNotificationEnabled,
     bool? dhuhrNotificationEnabled,
@@ -71,9 +76,13 @@ class AppSettings {
           calculationMethodIndex ?? this.calculationMethodIndex,
       madhabIndex: madhabIndex ?? this.madhabIndex,
       morningAdkarReminder: morningAdkarReminder ?? this.morningAdkarReminder,
-      morningAdkarTime: morningAdkarTime ?? this.morningAdkarTime,
+      morningAdkarTime: clearMorningAdkarTime
+          ? null
+          : morningAdkarTime ?? this.morningAdkarTime,
       eveningAdkarReminder: eveningAdkarReminder ?? this.eveningAdkarReminder,
-      eveningAdkarTime: eveningAdkarTime ?? this.eveningAdkarTime,
+      eveningAdkarTime: clearEveningAdkarTime
+          ? null
+          : eveningAdkarTime ?? this.eveningAdkarTime,
       fajrNotificationEnabled:
           fajrNotificationEnabled ?? this.fajrNotificationEnabled,
       sunriseNotificationEnabled:
@@ -134,6 +143,12 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
     _init();
   }
 
+  Future<void> _persist(Future<bool> write) async {
+    if (!await write) {
+      throw StateError('Notification preference storage failed');
+    }
+  }
+
   void _init() {
     final fontSize = _prefs.getDouble(_adkarFontSizeKey) ?? 24.0;
     final use24h = _prefs.getBool(_use24HourFormatKey) ?? false;
@@ -177,13 +192,17 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
       ScheduleAdkarNotification.updateMorningSchedule(
         isEnabled: true,
         timeString: morningAdkarTime,
-      );
+      ).catchError((Object error) {
+        AppLogger.logger.w('Reminder restoration failed: $error');
+      });
     }
     if (eveningAdkar) {
       ScheduleAdkarNotification.updateEveningSchedule(
         isEnabled: true,
         timeString: eveningAdkarTime,
-      );
+      ).catchError((Object error) {
+        AppLogger.logger.w('Reminder restoration failed: $error');
+      });
     }
   }
 
@@ -204,47 +223,63 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
     state = state.copyWith(hapticFeedbackEnabled: newValue);
   }
 
-  Future<void> togglePrayerNotifications() async {
-    final newValue = !state.prayerNotificationsEnabled;
-    await _prefs.setBool('prayer_notifications_enabled_key', newValue);
-    state = state.copyWith(prayerNotificationsEnabled: newValue);
-  }
+  Future<void> togglePrayerNotifications() =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        final newValue = !state.prayerNotificationsEnabled;
+        await _persist(
+          _prefs.setBool('prayer_notifications_enabled_key', newValue),
+        );
+        state = state.copyWith(prayerNotificationsEnabled: newValue);
+        await sl<ScheduleNotificationsUseCase>()(force: true);
+      });
 
-  Future<void> toggleFajrNotification() async {
-    final newValue = !state.fajrNotificationEnabled;
-    await _prefs.setBool(_fajrNotifKey, newValue);
-    state = state.copyWith(fajrNotificationEnabled: newValue);
-  }
+  Future<void> toggleFajrNotification() =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        final newValue = !state.fajrNotificationEnabled;
+        await _persist(_prefs.setBool(_fajrNotifKey, newValue));
+        state = state.copyWith(fajrNotificationEnabled: newValue);
+        await sl<ScheduleNotificationsUseCase>()(force: true);
+      });
 
-  Future<void> toggleSunriseNotification() async {
-    final newValue = !state.sunriseNotificationEnabled;
-    await _prefs.setBool(_sunriseNotifKey, newValue);
-    state = state.copyWith(sunriseNotificationEnabled: newValue);
-  }
+  Future<void> toggleSunriseNotification() =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        final newValue = !state.sunriseNotificationEnabled;
+        await _persist(_prefs.setBool(_sunriseNotifKey, newValue));
+        state = state.copyWith(sunriseNotificationEnabled: newValue);
+        await sl<ScheduleNotificationsUseCase>()(force: true);
+      });
 
-  Future<void> toggleDhuhrNotification() async {
-    final newValue = !state.dhuhrNotificationEnabled;
-    await _prefs.setBool(_dhuhrNotifKey, newValue);
-    state = state.copyWith(dhuhrNotificationEnabled: newValue);
-  }
+  Future<void> toggleDhuhrNotification() =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        final newValue = !state.dhuhrNotificationEnabled;
+        await _persist(_prefs.setBool(_dhuhrNotifKey, newValue));
+        state = state.copyWith(dhuhrNotificationEnabled: newValue);
+        await sl<ScheduleNotificationsUseCase>()(force: true);
+      });
 
-  Future<void> toggleAsrNotification() async {
-    final newValue = !state.asrNotificationEnabled;
-    await _prefs.setBool(_asrNotifKey, newValue);
-    state = state.copyWith(asrNotificationEnabled: newValue);
-  }
+  Future<void> toggleAsrNotification() =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        final newValue = !state.asrNotificationEnabled;
+        await _persist(_prefs.setBool(_asrNotifKey, newValue));
+        state = state.copyWith(asrNotificationEnabled: newValue);
+        await sl<ScheduleNotificationsUseCase>()(force: true);
+      });
 
-  Future<void> toggleMaghribNotification() async {
-    final newValue = !state.maghribNotificationEnabled;
-    await _prefs.setBool(_maghribNotifKey, newValue);
-    state = state.copyWith(maghribNotificationEnabled: newValue);
-  }
+  Future<void> toggleMaghribNotification() =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        final newValue = !state.maghribNotificationEnabled;
+        await _persist(_prefs.setBool(_maghribNotifKey, newValue));
+        state = state.copyWith(maghribNotificationEnabled: newValue);
+        await sl<ScheduleNotificationsUseCase>()(force: true);
+      });
 
-  Future<void> toggleIshaNotification() async {
-    final newValue = !state.ishaNotificationEnabled;
-    await _prefs.setBool(_ishaNotifKey, newValue);
-    state = state.copyWith(ishaNotificationEnabled: newValue);
-  }
+  Future<void> toggleIshaNotification() =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        final newValue = !state.ishaNotificationEnabled;
+        await _persist(_prefs.setBool(_ishaNotifKey, newValue));
+        state = state.copyWith(ishaNotificationEnabled: newValue);
+        await sl<ScheduleNotificationsUseCase>()(force: true);
+      });
 
   Future<void> setCalculationMethod(int methodIndex) async {
     await _prefs.setInt(_calculationMethodKey, methodIndex);
@@ -256,59 +291,69 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
     state = state.copyWith(madhabIndex: madhabIndex);
   }
 
-  Future<void> toggleMorningAdkarReminder() async {
-    final newValue = !state.morningAdkarReminder;
-    await _prefs.setBool(_morningAdkarKey, newValue);
-    state = state.copyWith(morningAdkarReminder: newValue);
+  Future<void> toggleMorningAdkarReminder() =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        final newValue = !state.morningAdkarReminder;
+        await _persist(_prefs.setBool(_morningAdkarKey, newValue));
+        state = state.copyWith(morningAdkarReminder: newValue);
 
-    await ScheduleAdkarNotification.updateMorningSchedule(
-      isEnabled: newValue,
-      timeString: state.morningAdkarTime,
-    );
-  }
+        await ScheduleAdkarNotification.updateMorningSchedule(
+          isEnabled: newValue,
+          timeString: state.morningAdkarTime,
+        );
+      });
 
-  Future<void> setMorningAdkarTime(String? time) async {
-    if (time != null) {
-      await _prefs.setString(_morningAdkarTimeKey, time);
-    } else {
-      await _prefs.remove(_morningAdkarTimeKey);
-    }
-    state = state.copyWith(morningAdkarTime: time);
+  Future<void> setMorningAdkarTime(String? time) =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        if (time != null) {
+          await _persist(_prefs.setString(_morningAdkarTimeKey, time));
+        } else {
+          await _persist(_prefs.remove(_morningAdkarTimeKey));
+        }
+        state = state.copyWith(
+          morningAdkarTime: time,
+          clearMorningAdkarTime: time == null,
+        );
 
-    if (state.morningAdkarReminder) {
-      await ScheduleAdkarNotification.updateMorningSchedule(
-        isEnabled: true,
-        timeString: time,
-      );
-    }
-  }
+        if (state.morningAdkarReminder) {
+          await ScheduleAdkarNotification.updateMorningSchedule(
+            isEnabled: true,
+            timeString: time,
+          );
+        }
+      });
 
-  Future<void> toggleEveningAdkarReminder() async {
-    final newValue = !state.eveningAdkarReminder;
-    await _prefs.setBool(_eveningAdkarKey, newValue);
-    state = state.copyWith(eveningAdkarReminder: newValue);
+  Future<void> toggleEveningAdkarReminder() =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        final newValue = !state.eveningAdkarReminder;
+        await _persist(_prefs.setBool(_eveningAdkarKey, newValue));
+        state = state.copyWith(eveningAdkarReminder: newValue);
 
-    await ScheduleAdkarNotification.updateEveningSchedule(
-      isEnabled: newValue,
-      timeString: state.eveningAdkarTime,
-    );
-  }
+        await ScheduleAdkarNotification.updateEveningSchedule(
+          isEnabled: newValue,
+          timeString: state.eveningAdkarTime,
+        );
+      });
 
-  Future<void> setEveningAdkarTime(String? time) async {
-    if (time != null) {
-      await _prefs.setString(_eveningAdkarTimeKey, time);
-    } else {
-      await _prefs.remove(_eveningAdkarTimeKey);
-    }
-    state = state.copyWith(eveningAdkarTime: time);
+  Future<void> setEveningAdkarTime(String? time) =>
+      NotificationWorkQueue.run('app-notification-settings', () async {
+        if (time != null) {
+          await _persist(_prefs.setString(_eveningAdkarTimeKey, time));
+        } else {
+          await _persist(_prefs.remove(_eveningAdkarTimeKey));
+        }
+        state = state.copyWith(
+          eveningAdkarTime: time,
+          clearEveningAdkarTime: time == null,
+        );
 
-    if (state.eveningAdkarReminder) {
-      await ScheduleAdkarNotification.updateEveningSchedule(
-        isEnabled: true,
-        timeString: time,
-      );
-    }
-  }
+        if (state.eveningAdkarReminder) {
+          await ScheduleAdkarNotification.updateEveningSchedule(
+            isEnabled: true,
+            timeString: time,
+          );
+        }
+      });
 
   Future<void> resetSettings() async {
     await _prefs.remove(_adkarFontSizeKey);

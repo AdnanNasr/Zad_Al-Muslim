@@ -1,9 +1,9 @@
+import 'package:zad_al_muslim/core/l10n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zad_al_muslim/core/common/providers/daily_content_provider.dart';
 
@@ -29,24 +29,19 @@ class _TodayDuaaState extends ConsumerState<TodayDuaa> {
   Widget build(BuildContext context) {
     final duaaAsync = ref.watch(dailyDuaaProvider);
     final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Material(
         color: colorScheme.surface,
-        elevation: isDark ? 0 : 3,
-        shadowColor: Colors.black.withValues(alpha: .18),
-        borderRadius: BorderRadius.circular(24.r),
+        elevation: 0,
+
+        borderRadius: BorderRadius.circular(24),
         clipBehavior: Clip.antiAlias,
         child: Ink(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24.r),
-            border: Border.all(
-              color: isDark
-                  ? colorScheme.outlineVariant.withValues(alpha: 0.45)
-                  : colorScheme.outline.withValues(alpha: 0.34),
-            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: colorScheme.outlineVariant),
           ),
           child: duaaAsync.when(
             data: (duaaText) {
@@ -76,7 +71,7 @@ class _TodayDuaaState extends ConsumerState<TodayDuaa> {
   }
 
   Future<void> _copyDuaa(String duaaText) async {
-    final text = '$duaaText\n\nمن تطبيق زاد المسلم';
+    final text = '$duaaText\n\n${AppLocalizations.of(context)!.homeBrand}';
 
     await Clipboard.setData(ClipboardData(text: text));
 
@@ -99,7 +94,9 @@ class _TodayDuaaState extends ConsumerState<TodayDuaa> {
 
   Future<void> _shareDuaa(String duaaText) async {
     await SharePlus.instance.share(
-      ShareParams(text: '$duaaText\n\nمن تطبيق زاد المسلم'),
+      ShareParams(
+        text: '$duaaText\n\n${AppLocalizations.of(context)!.homeBrand}',
+      ),
     );
   }
 }
@@ -126,41 +123,41 @@ class _DuaaContent extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: EdgeInsets.all(18.r),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const _DuaaHeader(),
 
-          SizedBox(height: 18.h),
+          const SizedBox(height: 18),
 
           Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 18.h),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(18.r),
+              borderRadius: BorderRadius.circular(18),
             ),
             child: Column(
               children: [
                 Icon(
                   Icons.format_quote_rounded,
-                  size: 26.sp,
+                  size: 26,
                   color: colorScheme.primary.withValues(alpha: 0.65),
                 ),
 
-                SizedBox(height: 8.h),
+                const SizedBox(height: 8),
 
                 Directionality(
                   textDirection: TextDirection.rtl,
                   child: Text(
                     duaaText,
                     textAlign: TextAlign.center,
-                    maxLines: isExpanded ? null : 5,
+                    maxLines: isExpanded ? null : 4,
                     overflow: isExpanded ? null : TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'Tajawal',
-                      fontSize: 17.sp,
+                      fontFamily: 'Cairo',
+                      fontSize: 17,
                       fontWeight: FontWeight.w600,
                       color: colorScheme.onSurface,
                       height: 1.8,
@@ -168,8 +165,8 @@ class _DuaaContent extends StatelessWidget {
                   ),
                 ),
 
-                if (duaaText.length > 150) ...[
-                  SizedBox(height: 6.h),
+                ...[
+                  const SizedBox(height: 6),
                   TextButton.icon(
                     onPressed: onToggleExpanded,
                     icon: Icon(
@@ -177,14 +174,18 @@ class _DuaaContent extends StatelessWidget {
                           ? Icons.expand_less_rounded
                           : Icons.expand_more_rounded,
                     ),
-                    label: Text(isExpanded ? 'عرض أقل' : 'عرض الدعاء كاملًا'),
+                    label: Text(
+                      isExpanded
+                          ? AppLocalizations.of(context)!.homeShowLess
+                          : AppLocalizations.of(context)!.homeShowDua,
+                    ),
                   ),
                 ],
               ],
             ),
           ),
 
-          SizedBox(height: 16.h),
+          const SizedBox(height: 16),
 
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 220),
@@ -203,25 +204,25 @@ class _DuaaContent extends StatelessWidget {
                 : const SizedBox.shrink(key: ValueKey('hidden-copy-message')),
           ),
 
-          if (showCopiedMessage) SizedBox(height: 10.h),
+          if (showCopiedMessage) const SizedBox(height: 10),
 
           Row(
             children: [
               Expanded(
                 child: _DuaaActionButton(
                   icon: Icons.copy_rounded,
-                  label: 'نسخ الدعاء',
+                  label: AppLocalizations.of(context)!.homeCopyDua,
                   onTap: onCopy,
                   isPrimary: true,
                 ),
               ),
 
-              SizedBox(width: 10.w),
+              const SizedBox(width: 10),
 
               Expanded(
                 child: _DuaaActionButton(
                   icon: Icons.share_rounded,
-                  label: 'مشاركة',
+                  label: AppLocalizations.of(context)!.homeShareDua,
                   onTap: onShare,
                 ),
               ),
@@ -243,64 +244,47 @@ class _DuaaHeader extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 46.r,
-          height: 46.r,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
             color: colorScheme.tertiaryContainer.withValues(alpha: 0.65),
-            borderRadius: BorderRadius.circular(15.r),
+            borderRadius: BorderRadius.circular(15),
           ),
           child: Icon(
             Icons.volunteer_activism_rounded,
-            size: 23.sp,
+            size: 23,
             color: colorScheme.onTertiaryContainer,
           ),
         ),
 
-        SizedBox(width: 12.w),
+        const SizedBox(width: 12),
 
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'دعاء اليوم',
+                AppLocalizations.of(context)!.homeDailyDua,
                 style: TextStyle(
                   fontFamily: 'Cairo',
-                  fontSize: 17.sp,
+                  fontSize: 17,
                   fontWeight: FontWeight.w800,
                   color: colorScheme.onSurface,
                   height: 1.3,
                 ),
               ),
-              SizedBox(height: 2.h),
+              const SizedBox(height: 2),
               Text(
-                'دعاء مختار يتجدد كل يوم',
+                AppLocalizations.of(context)!.homeDailyDuaHint,
                 style: TextStyle(
                   fontFamily: 'Cairo',
-                  fontSize: 10.5.sp,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w500,
                   color: colorScheme.onSurfaceVariant,
                   height: 1.4,
                 ),
               ),
             ],
-          ),
-        ),
-
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-          decoration: BoxDecoration(
-            color: colorScheme.secondaryContainer.withValues(alpha: 0.65),
-            borderRadius: BorderRadius.circular(20.r),
-          ),
-          child: Text(
-            'اليوم',
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 10.sp,
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSecondaryContainer,
-            ),
           ),
         ),
       ],
@@ -317,25 +301,26 @@ class _CopiedMessage extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
         color: colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(13.r),
+        borderRadius: BorderRadius.circular(13),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Icon(
             Icons.check_circle_rounded,
-            size: 17.sp,
+            size: 17,
             color: colorScheme.onPrimaryContainer,
           ),
-          SizedBox(width: 7.w),
+          const SizedBox(width: 7),
           Text(
-            'تم نسخ الدعاء',
+            AppLocalizations.of(context)!.homeCopied,
             style: TextStyle(
               fontFamily: 'Cairo',
-              fontSize: 11.sp,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: colorScheme.onPrimaryContainer,
             ),
@@ -373,17 +358,17 @@ class _DuaaActionButton extends StatelessWidget {
 
     return Material(
       color: backgroundColor,
-      borderRadius: BorderRadius.circular(15.r),
+      borderRadius: BorderRadius.circular(15),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(15.r),
+        borderRadius: BorderRadius.circular(15),
         splashColor: colorScheme.primary.withValues(alpha: 0.08),
         highlightColor: colorScheme.primary.withValues(alpha: 0.04),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15.r),
+            borderRadius: BorderRadius.circular(15),
             border: Border.all(
               color: isPrimary
                   ? colorScheme.primary.withValues(alpha: 0.16)
@@ -393,8 +378,8 @@ class _DuaaActionButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 17.sp, color: foregroundColor),
-              SizedBox(width: 7.w),
+              Icon(icon, size: 17, color: foregroundColor),
+              const SizedBox(width: 7),
               Flexible(
                 child: Text(
                   label,
@@ -402,7 +387,7 @@ class _DuaaActionButton extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    fontSize: 11.5.sp,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: foregroundColor,
                   ),
@@ -424,43 +409,43 @@ class _DuaaLoading extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: EdgeInsets.all(18.r),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
-              _LoadingBox(width: 46.r, height: 46.r, borderRadius: 15.r),
-              SizedBox(width: 12.w),
+              _LoadingBox(width: 46, height: 46, borderRadius: 15),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _LoadingBox(width: 90.w, height: 13.h),
-                    SizedBox(height: 7.h),
-                    _LoadingBox(width: 145.w, height: 9.h),
+                    _LoadingBox(width: 90, height: 13),
+                    SizedBox(height: 7),
+                    _LoadingBox(width: 145, height: 9),
                   ],
                 ),
               ),
             ],
           ),
 
-          SizedBox(height: 18.h),
+          const SizedBox(height: 18),
 
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(18.r),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(18.r),
+              borderRadius: BorderRadius.circular(18),
             ),
-            child: Column(
+            child: const Column(
               children: [
-                _LoadingBox(width: 200.w, height: 12.h),
-                SizedBox(height: 10.h),
-                _LoadingBox(width: 230.w, height: 12.h),
-                SizedBox(height: 10.h),
-                _LoadingBox(width: 170.w, height: 12.h),
+                _LoadingBox(width: 200, height: 12),
+                SizedBox(height: 10),
+                _LoadingBox(width: 230, height: 12),
+                SizedBox(height: 10),
+                _LoadingBox(width: 170, height: 12),
               ],
             ),
           ),
@@ -490,7 +475,7 @@ class _LoadingBox extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(borderRadius ?? 20.r),
+        borderRadius: BorderRadius.circular(borderRadius ?? 20),
       ),
     );
   }
@@ -506,34 +491,34 @@ class _DuaaError extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 26.h),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
       child: Column(
         children: [
           Icon(
             Icons.cloud_off_rounded,
-            size: 32.sp,
+            size: 32,
             color: colorScheme.onSurfaceVariant,
           ),
 
-          SizedBox(height: 10.h),
+          const SizedBox(height: 10),
 
           Text(
-            'تعذر تحميل دعاء اليوم',
+            AppLocalizations.of(context)!.homeDuaError,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'Cairo',
-              fontSize: 13.sp,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: colorScheme.onSurface,
             ),
           ),
 
-          SizedBox(height: 12.h),
+          const SizedBox(height: 12),
 
           TextButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('إعادة المحاولة'),
+            label: Text(AppLocalizations.of(context)!.homeRetry),
           ),
         ],
       ),

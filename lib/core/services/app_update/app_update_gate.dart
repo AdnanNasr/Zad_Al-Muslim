@@ -1,3 +1,4 @@
+import 'package:zad_al_muslim/features/ramadan/ramadan_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad_al_muslim/core/services/app_update/app_update_model.dart';
@@ -70,6 +71,11 @@ class _AppUpdateGateState extends ConsumerState<AppUpdateGate>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appUpdateProvider);
+    ref.listen(appUpdateProvider, (_, next) {
+      if (next.hasValue) {
+        ref.read(ramadanFeaturesProvider.notifier).applyActivated();
+      }
+    });
     return state.when(
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),

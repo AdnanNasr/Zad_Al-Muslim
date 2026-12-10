@@ -1,6 +1,6 @@
+import 'package:zad_al_muslim/core/themes/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:zad_al_muslim/core/extensions/color_ext.dart';
 import 'package:zad_al_muslim/features/splash/presentation/pages/onboarding/first_page_onborading.dart';
 import 'package:zad_al_muslim/features/splash/presentation/pages/onboarding/second_page_onborading.dart';
 import 'package:zad_al_muslim/features/splash/presentation/pages/onboarding/third_page_onborading.dart';
@@ -20,25 +20,16 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   final int _totalPages = 4;
 
-  List<List<Color>> get _backgrounds => [
-    [context.color.primary, const Color(0xFF08171C)],
-    [const Color(0xFF123C52), const Color(0xFF07141A)],
-    [const Color(0xFF0F5132), const Color(0xFF08130E)],
-    [context.color.primary, const Color(0xFF08171C)],
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: AnimatedContainer(
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-        decoration: BoxDecoration(
+      backgroundColor: AppTheme.brandNavy,
+      body: Container(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: _backgrounds[_index],
+            colors: [AppTheme.brandBlue, AppTheme.brandNavy],
           ),
         ),
         child: Stack(
@@ -186,7 +177,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                     padding: EdgeInsets.all(14.w),
                                     child: Icon(
                                       Icons.arrow_forward_ios_rounded,
-                                      color: context.color.primary,
+                                      color: AppTheme.brandNavy,
                                       size: 20.sp,
                                     ),
                                   ),

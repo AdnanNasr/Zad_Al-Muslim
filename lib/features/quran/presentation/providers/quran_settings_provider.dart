@@ -1,3 +1,5 @@
+import 'package:zad_al_muslim/core/utils/log/app_logger.dart';
+import 'package:zad_al_muslim/core/utils/notifications/notification_work_queue.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:zad_al_muslim/core/constants/enums/qrai_names_ayah_by_ayah.dart';
 import 'package:zad_al_muslim/core/di/injection_container.dart';
@@ -38,6 +40,7 @@ class QuranSettings {
     bool? autoScrollWithAudio,
     bool? isDailyReminderEnabled,
     String? dailyReminderTime,
+    bool clearDailyReminderTime = false,
     QuranViewType? quranViewType,
     double? quranVerticalFontSize,
   }) {
@@ -50,7 +53,9 @@ class QuranSettings {
       autoScrollWithAudio: autoScrollWithAudio ?? this.autoScrollWithAudio,
       isDailyReminderEnabled:
           isDailyReminderEnabled ?? this.isDailyReminderEnabled,
-      dailyReminderTime: dailyReminderTime ?? this.dailyReminderTime,
+      dailyReminderTime: clearDailyReminderTime
+          ? null
+          : dailyReminderTime ?? this.dailyReminderTime,
       quranViewType: quranViewType ?? this.quranViewType,
       quranVerticalFontSize:
           quranVerticalFontSize ?? this.quranVerticalFontSize,
@@ -89,6 +94,12 @@ class QuranSettingsNotifier extends StateNotifier<QuranSettings> {
         ),
       ) {
     _init();
+  }
+
+  Future<void> _persist(Future<bool> write) async {
+    if (!await write) {
+      throw StateError('Notification preference storage failed');
+    }
   }
 
   void _init() {
@@ -138,7 +149,9 @@ class QuranSettingsNotifier extends StateNotifier<QuranSettings> {
       ScheduleQuranReadingNotification.updateSchedule(
         isEnabled: true,
         timeString: dailyReminderTime,
-      );
+      ).catchError((Object error) {
+        AppLogger.logger.w('Reminder restoration failed: $error');
+      });
     }
   }
 
@@ -175,32 +188,37 @@ class QuranSettingsNotifier extends StateNotifier<QuranSettings> {
     state = state.copyWith(autoScrollWithAudio: newValue);
   }
 
-  Future<void> toggleDailyReminder() async {
-    final newValue = !state.isDailyReminderEnabled;
-    await _prefs.setBool(_isDailyReminderEnabledKey, newValue);
-    state = state.copyWith(isDailyReminderEnabled: newValue);
+  Future<void> toggleDailyReminder() =>
+      NotificationWorkQueue.run('quran-notification-settings', () async {
+        final newValue = !state.isDailyReminderEnabled;
+        await _persist(_prefs.setBool(_isDailyReminderEnabledKey, newValue));
+        state = state.copyWith(isDailyReminderEnabled: newValue);
 
-    await ScheduleQuranReadingNotification.updateSchedule(
-      isEnabled: newValue,
-      timeString: state.dailyReminderTime,
-    );
-  }
+        await ScheduleQuranReadingNotification.updateSchedule(
+          isEnabled: newValue,
+          timeString: state.dailyReminderTime,
+        );
+      });
 
-  Future<void> setDailyReminderTime(String? time) async {
-    if (time != null) {
-      await _prefs.setString(_dailyReminderTimeKey, time);
-    } else {
-      await _prefs.remove(_dailyReminderTimeKey);
-    }
-    state = state.copyWith(dailyReminderTime: time);
+  Future<void> setDailyReminderTime(String? time) =>
+      NotificationWorkQueue.run('quran-notification-settings', () async {
+        if (time != null) {
+          await _persist(_prefs.setString(_dailyReminderTimeKey, time));
+        } else {
+          await _persist(_prefs.remove(_dailyReminderTimeKey));
+        }
+        state = state.copyWith(
+          dailyReminderTime: time,
+          clearDailyReminderTime: time == null,
+        );
 
-    if (state.isDailyReminderEnabled) {
-      await ScheduleQuranReadingNotification.updateSchedule(
-        isEnabled: true,
-        timeString: time,
-      );
-    }
-  }
+        if (state.isDailyReminderEnabled) {
+          await ScheduleQuranReadingNotification.updateSchedule(
+            isEnabled: true,
+            timeString: time,
+          );
+        }
+      });
 
   Future<void> setQuranViewType(QuranViewType type) async {
     await _prefs.setInt(_quranViewTypeKey, type.index);

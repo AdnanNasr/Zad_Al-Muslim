@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServiceTile extends StatelessWidget {
   const ServiceTile({
@@ -7,7 +6,6 @@ class ServiceTile extends StatelessWidget {
     required this.width,
     required this.title,
     required this.subtitle,
-    required this.actionName,
     required this.iconImage,
     required this.accentColor,
     required this.onTap,
@@ -16,101 +14,66 @@ class ServiceTile extends StatelessWidget {
   final double width;
   final String title;
   final String subtitle;
-  final String actionName;
   final String iconImage;
   final Color accentColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Semantics(
-      button: true,
-      label: '$title، $subtitle',
-      child: SizedBox(
-        width: width,
-        child: Material(
-          color: scheme.surface,
-          elevation: isDark ? 0 : 2.5,
-          shadowColor: Colors.black.withValues(alpha: .16),
-          borderRadius: BorderRadius.circular(18.r),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Ink(
-              padding: EdgeInsets.all(14.r),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18.r),
-                border: Border.all(
-                  color: isDark
-                      ? accentColor.withValues(alpha: 0.16)
-                      : scheme.outline.withValues(alpha: 0.32),
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 42.r,
-                    height: 42.r,
-                    padding: EdgeInsets.all(8.r),
-                    decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: 0.11),
-                      borderRadius: BorderRadius.circular(13.r),
-                    ),
-                    child: Image.asset(
-                      iconImage,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => Icon(
-                        Icons.widgets_rounded,
-                        color: accentColor,
-                        size: 22.sp,
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return SizedBox(
+      width: width,
+      child: Material(
+        color: scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: accentColor.withValues(alpha: .09),
+                        borderRadius: BorderRadius.circular(14),
                       ),
+                      child: Image.asset(iconImage, excludeFromSemantics: true),
                     ),
-                  ),
-                  SizedBox(height: 11.h),
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w800,
-                      color: scheme.onSurface,
-                      height: 1.45,
-                    ),
-                  ),
-                  SizedBox(height: 3.h),
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w500,
+                    const Spacer(),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 18,
                       color: scheme.onSurfaceVariant,
-                      height: 1.5,
                     ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
-                  SizedBox(height: 10.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(actionName, style: TextStyle(fontSize: 11.5.sp)),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 18.sp,
-                        color: accentColor,
-                      ),
-                    ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    height: 1.6,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

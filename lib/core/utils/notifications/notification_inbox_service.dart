@@ -1,3 +1,4 @@
+import 'notification_work_queue.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -64,12 +65,11 @@ class NotificationInboxService {
     await reconcile();
   }
 
-  Future<void> replaceOneTimeSchedules(
-    List<Map<String, dynamic>> schedules,
-  ) async {
-    await _ensureLoaded();
-    await _prefs.setString(_oneTimeKey, jsonEncode(schedules));
-  }
+  Future<void> replaceOneTimeSchedules(List<Map<String, dynamic>> schedules) =>
+      NotificationWorkQueue.run('notification-inbox', () async {
+        await _ensureLoaded();
+        await _prefs.setString(_oneTimeKey, jsonEncode(schedules));
+      });
 
   Future<void> setDailySchedule({
     required String key,
@@ -77,7 +77,7 @@ class NotificationInboxService {
     required int minute,
     required String title,
     required String body,
-  }) async {
+  }) => NotificationWorkQueue.run('notification-inbox', () async {
     await _ensureLoaded();
     final schedules = _readList(_dailyKey);
     schedules.removeWhere((item) => item['key'] == key);
@@ -89,20 +89,21 @@ class NotificationInboxService {
       'body': body,
     });
     await _prefs.setString(_dailyKey, jsonEncode(schedules));
-  }
+  });
 
-  Future<void> removeDailySchedule(String key) async {
-    await _ensureLoaded();
-    final schedules = _readList(_dailyKey);
-    schedules.removeWhere((item) => item['key'] == key);
-    await _prefs.setString(_dailyKey, jsonEncode(schedules));
-  }
+  Future<void> removeDailySchedule(String key) =>
+      NotificationWorkQueue.run('notification-inbox', () async {
+        await _ensureLoaded();
+        final schedules = _readList(_dailyKey);
+        schedules.removeWhere((item) => item['key'] == key);
+        await _prefs.setString(_dailyKey, jsonEncode(schedules));
+      });
 
   Future<void> addUpdateAvailable({
     required int buildNumber,
     required String title,
     required String body,
-  }) async {
+  }) => NotificationWorkQueue.run('notification-inbox', () async {
     await _ensureLoaded();
     await _addIfAbsent(
       id: 'optional_update_$buildNumber',
@@ -110,80 +111,87 @@ class NotificationInboxService {
       body: body,
       createdAt: DateTime.now(),
     );
-  }
+  });
 
-  Future<void> reconcile() async {
-    await _ensureLoaded();
-    final now = DateTime.now();
-    final lastSync =
-        DateTime.tryParse(_prefs.getString(_lastSyncKey) ?? '') ?? now;
+  Future<void> reconcile() => NotificationWorkQueue.run(
+    'notification-inbox',
+    () async {
+      await _ensureLoaded();
+      final now = DateTime.now();
+      final lastSync =
+          DateTime.tryParse(_prefs.getString(_lastSyncKey) ?? '') ?? now;
 
-    for (final schedule in _readList(_oneTimeKey)) {
-      final scheduledAt = DateTime.tryParse(
-        schedule['scheduledAt'] as String? ?? '',
-      );
-      if (scheduledAt != null &&
-          !scheduledAt.isAfter(now) &&
-          scheduledAt.isAfter(lastSync)) {
-        await _addIfAbsent(
-          id: schedule['id'] as String,
-          title: schedule['title'] as String,
-          body: schedule['body'] as String,
-          createdAt: scheduledAt,
+      for (final schedule in _readList(_oneTimeKey)) {
+        final scheduledAt = DateTime.tryParse(
+          schedule['scheduledAt'] as String? ?? '',
         );
-      }
-    }
-
-    // Daily notifications repeat natively; recreate the occurrences missed
-    // while Dart was not running when the user returns to the app.
-    for (final schedule in _readList(_dailyKey)) {
-      final firstDay = DateTime(lastSync.year, lastSync.month, lastSync.day);
-      final lastDay = DateTime(now.year, now.month, now.day);
-      for (
-        var day = firstDay;
-        !day.isAfter(lastDay);
-        day = day.add(const Duration(days: 1))
-      ) {
-        final occurrence = DateTime(
-          day.year,
-          day.month,
-          day.day,
-          schedule['hour'] as int,
-          schedule['minute'] as int,
-        );
-        if (occurrence.isAfter(lastSync) && !occurrence.isAfter(now)) {
+        if (scheduledAt != null &&
+            !scheduledAt.isAfter(now) &&
+            scheduledAt.isAfter(lastSync)) {
           await _addIfAbsent(
-            id: '${schedule['key']}_${occurrence.toIso8601String()}',
+            id: schedule['id'] as String,
             title: schedule['title'] as String,
             body: schedule['body'] as String,
-            createdAt: occurrence,
+            createdAt: scheduledAt,
           );
         }
       }
-    }
 
-    await _prefs.setString(_lastSyncKey, now.toIso8601String());
-  }
+      // Daily notifications repeat natively; recreate the occurrences missed
+      // while Dart was not running when the user returns to the app.
+      for (final schedule in _readList(_dailyKey)) {
+        final firstDay = DateTime(lastSync.year, lastSync.month, lastSync.day);
+        final lastDay = DateTime(now.year, now.month, now.day);
+        for (
+          var day = firstDay;
+          !day.isAfter(lastDay);
+          day = day.add(const Duration(days: 1))
+        ) {
+          final occurrence = DateTime(
+            day.year,
+            day.month,
+            day.day,
+            schedule['hour'] as int,
+            schedule['minute'] as int,
+          );
+          if (occurrence.isAfter(lastSync) && !occurrence.isAfter(now)) {
+            await _addIfAbsent(
+              id: '${schedule['key']}_${occurrence.toIso8601String()}',
+              title: schedule['title'] as String,
+              body: schedule['body'] as String,
+              createdAt: occurrence,
+            );
+          }
+        }
+      }
 
-  Future<void> markAllRead() async {
-    await _ensureLoaded();
-    final updated = notifications.value.map((item) => item.markRead()).toList();
-    await _saveItems(updated);
-  }
+      await _prefs.setString(_lastSyncKey, now.toIso8601String());
+    },
+  );
 
-  Future<void> deleteNotification(String id) async {
-    await _ensureLoaded();
-    await _saveItems(
-      notifications.value
-          .where((notification) => notification.id != id)
-          .toList(),
-    );
-  }
+  Future<void> markAllRead() =>
+      NotificationWorkQueue.run('notification-inbox', () async {
+        await _ensureLoaded();
+        final updated = notifications.value
+            .map((item) => item.markRead())
+            .toList();
+        await _saveItems(updated);
+      });
+
+  Future<void> deleteNotification(String id) =>
+      NotificationWorkQueue.run('notification-inbox', () async {
+        await _ensureLoaded();
+        await _saveItems(
+          notifications.value
+              .where((notification) => notification.id != id)
+              .toList(),
+        );
+      });
 
   Future<void> _ensureLoaded() async {
     if (_loaded) return;
-    _loaded = true;
     final decoded = _readList(_itemsKey);
+    _loaded = true;
     notifications.value =
         decoded.map((item) => AppNotification.fromJson(item)).toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -217,10 +225,11 @@ class NotificationInboxService {
   }
 
   Future<void> _saveItems(List<AppNotification> items) async {
-    notifications.value = items;
-    await _prefs.setString(
+    final saved = await _prefs.setString(
       _itemsKey,
       jsonEncode(items.map((item) => item.toJson()).toList()),
     );
+    if (!saved) throw StateError('Notification history storage failed');
+    notifications.value = items;
   }
 }

@@ -10,7 +10,9 @@ class PrayerNotificationServiceImpl implements IPrayerNotificationService {
   @override
   Future<void> scheduleDailyNotifications(PrayerTimesEntity prayerTimes) async {
     // 1. مسح أي إشعارات قديمة مجدولة
-    await FlutterLocalNotificationsPlugin().cancelAll();
+    for (var id = 0; id < 5; id++) {
+      await FlutterLocalNotificationsPlugin().cancel(id: id);
+    }
 
     final Map<String, DateTime> prayers = {
       'الفجر': prayerTimes.fajr,

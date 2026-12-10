@@ -6,13 +6,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:zad_al_muslim/core/common/providers/theme_provider.dart';
 import 'package:zad_al_muslim/core/constants/enums/qrai_names_ayah_by_ayah.dart';
 import 'package:zad_al_muslim/core/di/injection_container.dart';
 import 'package:zad_al_muslim/core/extensions/color_ext.dart';
 import 'package:zad_al_muslim/core/extensions/screen_util_sizes.dart';
 import 'package:zad_al_muslim/core/extensions/sizes_ext.dart';
-import 'package:zad_al_muslim/core/themes/theme_notifier.dart';
 import 'package:zad_al_muslim/features/quran/data/models/mark.dart';
 import 'package:zad_al_muslim/features/quran/domain/repositories/voice_ayah_by_ayah_repo.dart';
 import 'package:zad_al_muslim/features/quran/domain/usecases/get_surah_number_by_page_number.dart';
@@ -30,7 +28,8 @@ import 'package:zad_al_muslim/core/constants/surah_names.dart';
 import 'package:flutter/services.dart';
 import 'package:zad_al_muslim/features/tafsser/presentation/providers/selected_book.dart';
 import 'package:zad_al_muslim/features/tafsser/presentation/widgets/show_tafsser_modal_bottom.dart';
-import 'package:qcf_quran/qcf_quran.dart' hide ScreenType;
+import 'package:qcf_quran/qcf_quran.dart';
+import '../widgets/quran_paper.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zad_al_muslim/features/quran/presentation/pages/quran_vertical.dart';
 
@@ -143,8 +142,6 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
       );
     }
 
-    final themeMode = ref.read(themeProvider);
-    final themeColor = ref.read(userThemeProvider);
     final currentSelectedQariProvider = ref.watch(selectedQariProvider);
 
     List<dynamic> pageData = getPageData(_onPageChanged);
@@ -185,9 +182,7 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
               bottom: 0,
               child: Container(
                 width: context.mediaQueryWidth / 1.35,
-                color: context.color.primaryFixedDim.withValues(
-                  alpha: .08,
-                ), // لون خلفية القائمة
+                color: context.color.surfaceContainerLow, // لون خلفية القائمة
                 child: const IndexSurahMenu(),
               ),
             ),
@@ -201,8 +196,6 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
               ),
               child: _quranPages(
                 context,
-                themeMode,
-                themeColor,
                 currentSelectedQariProvider,
                 ayahsMarks,
               ),
@@ -215,33 +208,15 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
 
   Scaffold _quranPages(
     BuildContext context,
-    ThemeMode themeMode,
-    Color themeColor,
     QariModel currentSelectedQariProvider,
     List<Mark> ayahsMarks,
   ) {
     final settings = ref.watch(quranSettingsProvider);
-    final isDark = themeMode == ThemeMode.dark;
-
-    final List<Color> currentColorsList = isDark
-        ? [
-            const Color(0xFF1E1E1E),
-            const Color(0xFF000000),
-            const Color(0xFF2C241B),
-            const Color(0xFF111A22),
-          ]
-        : [
-            const Color(0xFFF5E6D3),
-            const Color(0xFFFFFFFF),
-            const Color(0xFFF5F5F5),
-            const Color(0xFFFAF6EE),
-          ];
-
-    final Color pageBackgroundColor =
-        currentColorsList[settings.readingBackgroundColorIndex.clamp(
-          0,
-          currentColorsList.length - 1,
-        )];
+    final colors = context.color;
+    final pageBackgroundColor = quranPaperColor(
+      colors,
+      settings.readingBackgroundColorIndex,
+    );
 
     var globalSurahNumber = ref.read(
       surahByPageNumberProvider.call(_onPageChanged),
@@ -282,47 +257,16 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
                 child: InteractiveViewer(
                   child: PageviewQuran(
                     controller: _pageController,
-                    theme: isDark == false
-                        ? QcfThemeData(
-                            pageBackgroundColor: pageBackgroundColor,
-                            verseNumberHeight:
-                                _onPageChanged == 1 || _onPageChanged == 2
-                                ? 2.2
-                                : 2,
-                            verseHeight: 2,
-
-                            verseNumberColor: context.color.primary,
-                            basmalaColor: context.color.primary,
-                            customHeaderBuilder: (surahNumber) {
-                              return buildQuranPageHeader(
-                                context,
-                                surahNumber,
-                                themeColor,
-                                themeMode,
-                              );
-                            },
-                          )
-                        : QcfThemeData(
-                            verseTextColor: const Color(0xFFE0E0E0),
-                            verseNumberColor: context.color.primary, // amber
-                            basmalaColor: context.color.primary,
-                            headerTextColor: Colors.white,
-                            headerBackgroundColor: Colors.white,
-                            pageBackgroundColor: pageBackgroundColor,
-                            verseNumberHeight:
-                                _onPageChanged == 1 || _onPageChanged == 2
-                                ? 2.2
-                                : 2,
-                            verseHeight: 2,
-                            customHeaderBuilder: (surahNumber) {
-                              return buildQuranPageHeader(
-                                context,
-                                surahNumber,
-                                themeColor,
-                                themeMode,
-                              );
-                            },
-                          ),
+                    theme: QcfThemeData(
+                      pageBackgroundColor: pageBackgroundColor,
+                      verseTextColor: colors.onSurface,
+                      verseNumberColor: colors.primary,
+                      basmalaColor: colors.primary,
+                      verseNumberHeight: _onPageChanged <= 2 ? 2.2 : 2,
+                      verseHeight: 2,
+                      // customHeaderBuilder: (surahNumber) =>
+                      //     buildQuranPageHeader(context, surahNumber),
+                    ),
                     sp: context.tiny
                         ? 1.sp
                         : context.small
@@ -416,11 +360,7 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
                               fontFamily: "Cairo",
                               fontSize: 14.sp,
                               fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? context.color.onSurface.withValues(
-                                      alpha: .85,
-                                    )
-                                  : context.color.scrim,
+                              color: colors.onSurfaceVariant,
                             ),
                           ),
                           Row(
@@ -431,11 +371,7 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
                                   fontFamily: "Cairo",
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.bold,
-                                  color: isDark
-                                      ? context.color.onSurface.withValues(
-                                          alpha: .85,
-                                        )
-                                      : context.color.scrim,
+                                  color: colors.onSurfaceVariant,
                                 ),
                               ),
                               Consumer(
@@ -629,11 +565,7 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
                       ),
                     );
                   },
-                  child: ayahMenu(
-                    themeMode,
-                    context,
-                    currentSelectedQariProvider,
-                  ),
+                  child: ayahMenu(context, currentSelectedQariProvider),
                 ),
               ),
 
@@ -651,7 +583,6 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
   }
 
   Container ayahMenu(
-    ThemeMode themeMode,
     BuildContext context,
     QariModel currentSelectedQariProvider,
   ) {
@@ -661,9 +592,7 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
         // horizontal: 16.w,
       ),
       decoration: BoxDecoration(
-        color: themeMode == ThemeMode.light
-            ? Colors.white
-            : const Color(0xFF2C2C2C),
+        color: context.color.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
@@ -941,72 +870,38 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
   }
 }
 
-/// دالة مشتركة لبناء رأس السورة (مُستخدَمة في QuranPages وQuranVerticalPage)
-InkWell buildQuranPageHeader(
-  BuildContext context,
-  int surahNumber,
-  Color themeColor,
-  ThemeMode themeMode,
-) {
-  bool isPortrait = MediaQuery.of(context).orientation == Orientation.portrait;
-  const effectiveTheme = QcfThemeData();
-  return InkWell(
-    borderRadius: BorderRadius.circular(effectiveTheme.headerBorderRadius),
-    child: Container(
-      decoration: BoxDecoration(color: effectiveTheme.headerBackgroundColor),
-      width: double.infinity,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Image(
-            image:
-                (themeColor == const Color.fromARGB(255, 19, 116, 129) ||
-                    (themeColor == Colors.green.shade700 ||
-                        themeColor == Colors.teal)) // أخضر إسلامي
-                ? const AssetImage("assets/images/green_bg_banner.jpg")
-                : (themeColor == Colors.blue.shade700) // أزرق براند أو كحلي
-                ? const AssetImage("assets/images/blue_bg_banner.jpg")
-                : themeColor ==
-                      Colors
-                          .orange
-                          .shade700 // برتقالي
-                ? const AssetImage("assets/images/orange_bg_banner.jpg")
-                : (themeColor == Colors.purple ||
-                      themeColor == Colors.pink ||
-                      themeColor == Colors.red) // أحمر أو بنفسجي
-                ? const AssetImage("assets/images/rose_bg_banner.jpg")
-                : const AssetImage(
-                    "assets/mainframe.png",
-                    package: 'qcf_quran',
-                  ),
-            width: isPortrait
-                // ignore: unrelated_type_equality_checks
-                ? getScreenType(context) == ScreenType(context).large
-                      ? effectiveTheme.headerWidthLarge
-                      : context.mediaQueryWidth / 1
-                : MediaQuery.of(context).size.width * 0.8,
-          ),
-          RichText(
+/// Shared surah heading for the paged and vertical Mushaf.
+Widget buildQuranPageHeader(BuildContext context, int surahNumber) {
+  final colors = context.color;
+  return Container(
+    width: double.infinity,
+    margin: const EdgeInsets.symmetric(horizontal: 6),
+    decoration: BoxDecoration(
+      color: colors.primaryContainer,
+      border: Border.all(color: colors.outlineVariant),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.diamond_outlined, size: 12, color: colors.secondary),
+        const SizedBox(width: 14),
+        Flexible(
+          child: Text(
+            'surah${surahNumber.toString().padLeft(3, '0')}',
             textAlign: TextAlign.center,
-            text: TextSpan(
-              text: "surah${surahNumber.toString().padLeft(3, '0')}",
-              style: TextStyle(
-                fontFamily: SurahFontHelper.fontFamily,
-                package: 'qcf_quran',
-                fontSize: isPortrait
-                    // ignore: unrelated_type_equality_checks
-                    ? getScreenType(context) == ScreenType(context).large
-                          ? effectiveTheme.headerFontSizeLarge + 10.sp
-                          : 35.sp
-                    : MediaQuery.of(context).size.width * 0.05,
-                color: themeMode == ThemeMode.light
-                    ? context.color.onSurface
-                    : context.color.surface,
-              ),
+            style: TextStyle(
+              fontFamily: SurahFontHelper.fontFamily,
+              package: 'qcf_quran',
+              fontSize: 33.sp,
+              height: 1.12,
+              color: colors.onPrimaryContainer,
             ),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(width: 14),
+        Icon(Icons.diamond_outlined, size: 12, color: colors.secondary),
+      ],
     ),
   );
 }

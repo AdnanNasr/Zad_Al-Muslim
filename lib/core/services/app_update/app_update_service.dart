@@ -1,3 +1,5 @@
+import 'remote_config_refresh.dart';
+import 'package:zad_al_muslim/features/ramadan/ramadan_config.dart';
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -37,6 +39,7 @@ class AppUpdateService {
       ),
     );
     await remoteConfig.setDefaults({
+      ...ramadanDefaults,
       'update_enabled': false,
       'latest_android_build': currentBuild,
       'minimum_android_build': currentBuild,
@@ -46,7 +49,7 @@ class AppUpdateService {
     });
 
     try {
-      await remoteConfig.fetchAndActivate();
+      await RemoteConfigRefresh.fetch(remoteConfig);
     } catch (error, stackTrace) {
       // يمكن استبدال AppLogger بـ Crashlytics في بيئة الإنتاج.
       AppLogger.logger.w(
@@ -82,16 +85,17 @@ class AppUpdateService {
       remoteConfig.getString('play_store_url'),
       defaultStoreUrl,
     );
-    final trusted = enabledValue.source == ValueSource.valueRemote &&
+    final trusted =
+        enabledValue.source == ValueSource.valueRemote &&
         minimumValue.source == ValueSource.valueRemote;
 
     final type = !enabled
         ? AppUpdateType.none
         : currentBuild < minimum
-            ? AppUpdateType.required
-            : currentBuild < latest
-                ? AppUpdateType.optional
-                : AppUpdateType.none;
+        ? AppUpdateType.required
+        : currentBuild < latest
+        ? AppUpdateType.optional
+        : AppUpdateType.none;
 
     return AppUpdateModel(
       type: type,
@@ -123,12 +127,12 @@ class AppUpdateService {
   }
 
   AppUpdateModel _none(int currentBuild, String storeUrl) => AppUpdateModel(
-        type: AppUpdateType.none,
-        currentBuild: currentBuild,
-        latestBuild: currentBuild,
-        minimumBuild: currentBuild,
-        title: _defaultTitle,
-        message: _defaultMessage,
-        storeUrl: storeUrl,
-      );
+    type: AppUpdateType.none,
+    currentBuild: currentBuild,
+    latestBuild: currentBuild,
+    minimumBuild: currentBuild,
+    title: _defaultTitle,
+    message: _defaultMessage,
+    storeUrl: storeUrl,
+  );
 }

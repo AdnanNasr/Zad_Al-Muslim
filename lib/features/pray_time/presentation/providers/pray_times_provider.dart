@@ -129,3 +129,13 @@ bool canGoBack(DateTime date) {
   final minDate = DateTime.now().subtract(const Duration(days: 30));
   return date.isAfter(DateTime(minDate.year, minDate.month, minDate.day));
 }
+
+/// Loads an adjacent calendar day through the same repository and adjustments.
+final prayerTimesForDayProvider = FutureProvider.autoDispose
+    .family<PrayerTimesEntity?, DateTime>((ref, date) async {
+      final adjustments = ref.watch(prayerAdjustmentsProvider).value;
+      final prayers = await sl<IPrayerRepository>().getPrayersForDay(date);
+      return prayers.isEmpty
+          ? null
+          : _mapToUiEntity(prayers, date, adjustments);
+    });

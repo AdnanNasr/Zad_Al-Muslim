@@ -13,7 +13,7 @@ import 'package:zad_al_muslim/features/quran/presentation/widgets/select_qari_di
 import 'package:zad_al_muslim/features/quran/presentation/widgets/ayah_delay_dialog.dart';
 import 'package:zad_al_muslim/features/quran/presentation/widgets/reading_colors_dialog.dart';
 import 'package:zad_al_muslim/features/quran/presentation/providers/quran_settings_provider.dart';
-import 'package:zad_al_muslim/core/common/providers/theme_provider.dart';
+import '../widgets/quran_paper.dart';
 
 class QuranSettingsPage extends ConsumerStatefulWidget {
   const QuranSettingsPage({super.key});
@@ -27,30 +27,10 @@ class _QuranSettingsPageState extends ConsumerState<QuranSettingsPage> {
   Widget build(BuildContext context) {
     final settings = ref.watch(quranSettingsProvider);
     final currentSelectedQariProvider = ref.watch(selectedQariProvider);
-    final themeMode = ref.watch(themeProvider);
-    final theme = Theme.of(context);
-    final isDark =
-        themeMode == ThemeMode.dark || theme.brightness == Brightness.dark;
-
-    final List<Color> currentColorsList = isDark
-        ? [
-            const Color(0xFF1E1E1E),
-            const Color(0xFF000000),
-            const Color(0xFF2C241B),
-            const Color(0xFF111A22),
-          ]
-        : [
-            const Color(0xFFF5E6D3),
-            const Color(0xFFFFFFFF),
-            const Color(0xFFF5F5F5),
-            const Color(0xFFFAF6EE),
-          ];
-
-    final Color selectedColor =
-        currentColorsList[settings.readingBackgroundColorIndex.clamp(
-          0,
-          currentColorsList.length - 1,
-        )];
+    final selectedColor = quranPaperColor(
+      context.color,
+      settings.readingBackgroundColorIndex,
+    );
 
     return Scaffold(
       backgroundColor: context.color.surfaceContainerLowest,

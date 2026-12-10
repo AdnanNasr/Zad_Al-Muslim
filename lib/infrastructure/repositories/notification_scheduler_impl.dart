@@ -18,21 +18,6 @@ class NotificationSchedulerImpl implements INotificationScheduler {
   NotificationSchedulerImpl(this._notificationsPlugin, this._prefs);
 
   Future<void> init() async {
-    const androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
-    );
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
-    );
-
-    const settings = InitializationSettings(
-      android: androidSettings,
-      iOS: iosSettings,
-    );
-
-    await _notificationsPlugin.initialize(settings: settings);
     await NotificationSoundManager.ensureChannels(_notificationsPlugin);
   }
 
@@ -110,8 +95,15 @@ class NotificationSchedulerImpl implements INotificationScheduler {
 
   @override
   Future<void> cancelAll() async {
-    await _notificationsPlugin.cancelAll();
+    final pending = await _notificationsPlugin.pendingNotificationRequests();
+    // Prayer IDs use YYYYMMDDN; keep independent reminders intact.
+    for (final request in pending) {
+      if (request.id >= 200000000 && request.id < 300000000) {
+        await _notificationsPlugin.cancel(id: request.id);
+      }
+    }
     await _adhanAlarms.cancelAll();
+    await sl<NotificationInboxService>().replaceOneTimeSchedules([]);
   }
 
   @override

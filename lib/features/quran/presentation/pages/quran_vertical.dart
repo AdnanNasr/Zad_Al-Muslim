@@ -1,3 +1,4 @@
+import '../widgets/quran_paper.dart';
 import 'dart:async';
 
 import 'package:bot_toast/bot_toast.dart';
@@ -8,9 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:zad_al_muslim/core/constants/surah_names.dart';
-import 'package:zad_al_muslim/core/common/providers/theme_provider.dart';
 import 'package:zad_al_muslim/core/extensions/color_ext.dart';
-import 'package:zad_al_muslim/core/themes/theme_notifier.dart';
 import 'package:zad_al_muslim/core/utils/arabic_numbers.dart';
 import 'package:zad_al_muslim/features/quran/data/models/mark.dart';
 import 'package:zad_al_muslim/features/quran/domain/repositories/voice_ayah_by_ayah_repo.dart';
@@ -266,31 +265,12 @@ class _QuranVerticalPageState extends ConsumerState<QuranVerticalPage> {
       _fontSize = settings.quranVerticalFontSize;
     }
 
-    final themeMode = ref.watch(themeProvider);
-    final themeColor = ref.watch(userThemeProvider);
-    final isDark =
-        themeMode == ThemeMode.dark ||
-        Theme.of(context).brightness == Brightness.dark;
-
-    final List<Color> colorsList = isDark
-        ? [
-            const Color(0xFF1E1E1E),
-            const Color(0xFF000000),
-            const Color(0xFF2C241B),
-            const Color(0xFF111A22),
-          ]
-        : [
-            const Color(0xFFF5E6D3),
-            const Color(0xFFFFFFFF),
-            const Color(0xFFF5F5F5),
-            const Color(0xFFFAF6EE),
-          ];
-
-    final bgColor =
-        colorsList[settings.readingBackgroundColorIndex.clamp(
-          0,
-          colorsList.length - 1,
-        )];
+    final colors = context.color;
+    final isDark = colors.brightness == Brightness.dark;
+    final bgColor = quranPaperColor(
+      colors,
+      settings.readingBackgroundColorIndex,
+    );
 
     final currentAyah = ref.watch(currentPlayingAyahProvider);
 
@@ -308,9 +288,7 @@ class _QuranVerticalPageState extends ConsumerState<QuranVerticalPage> {
               bottom: 0,
               child: Container(
                 width: MediaQuery.of(context).size.width / 1.35,
-                color: Theme.of(
-                  context,
-                ).colorScheme.primaryFixedDim.withValues(alpha: .08),
+                color: colors.surfaceContainerLow,
                 child: const IndexSurahMenu(),
               ),
             ),
@@ -357,13 +335,10 @@ class _QuranVerticalPageState extends ConsumerState<QuranVerticalPage> {
                                 child: buildQuranPageHeader(
                                   context,
                                   item.surahNumber,
-                                  themeColor,
-                                  themeMode,
                                 ),
                               ),
                               _VerticalItemType.basmala => _BasmalaItem(
                                 fontSize: _fontSize,
-                                isDark: isDark,
                               ),
                               _VerticalItemType.ayah => RepaintBoundary(
                                 child: Padding(
@@ -489,10 +464,9 @@ class _VerticalQuranItem {
 }
 
 class _BasmalaItem extends StatelessWidget {
-  const _BasmalaItem({required this.fontSize, required this.isDark});
+  const _BasmalaItem({required this.fontSize});
 
   final double fontSize;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
@@ -505,7 +479,7 @@ class _BasmalaItem extends StatelessWidget {
           fontFamily: "QCF_P001",
           package: "qcf_quran",
           fontSize: fontSize,
-          color: isDark ? const Color(0xFFE0E0E0) : const Color(0xFF1A1A1A),
+          color: context.color.onSurface,
         ),
       ),
     );
@@ -771,9 +745,7 @@ class _AyahCard extends ConsumerWidget {
                 fontFamily: 'Quran',
                 fontSize: fontSize,
                 height: 2,
-                color: isDark
-                    ? const Color(0xFFE8E4DC)
-                    : const Color(0xFF1A1A1A),
+                color: scheme.onSurface,
               ),
             ),
           ),
