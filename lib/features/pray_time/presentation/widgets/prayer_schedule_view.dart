@@ -105,7 +105,10 @@ class PrayerHero extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final c = theme.colorScheme;
+    // The artwork stays blue in both themes, so use a fixed contrasting palette.
+    const navy = Color(0xFF102E46);
+    const cream = Color(0xFFFFF3CE);
+    const secondary = Color(0xFFE0EDF5);
     final interval = ref.watch(prayerIntervalProvider);
     final now = ref.watch(prayerClockProvider).value ?? DateTime.now();
     final entry = interval.value;
@@ -115,99 +118,132 @@ class PrayerHero extends ConsumerWidget {
         '${number.format(remaining.inHours)}:${number.format(remaining.inMinutes.remainder(60))}:${number.format(remaining.inSeconds.remainder(60))}';
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: c.primaryContainer,
+        image: const DecorationImage(
+          image: AssetImage("assets/images/home/prayer_times_background.jpg"),
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+        ),
+        color: navy,
         borderRadius: BorderRadius.circular(26),
       ),
-      child: interval.isLoading
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.homePrayerLoading),
-                const SizedBox(height: 16),
-                const LinearProgressIndicator(),
-              ],
-            )
-          : entry == null
-          ? Text(
-              l.prayerTomorrowUnavailable,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: c.onPrimaryContainer,
-              ),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.homeNextPrayer,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: c.onPrimaryContainer,
+      child: Container(
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xB3102E46), Color(0xE6102E46)],
+          ),
+        ),
+        child: interval.isLoading
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.homePrayerLoading,
+                    style: const TextStyle(color: secondary),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 18,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      prayerLabel(l, entry.key),
-                      style: theme.textTheme.headlineLarge?.copyWith(
-                        fontWeight: FontWeight.w900,
-                        color: c.onPrimaryContainer,
-                      ),
-                    ),
-                    Text(
-                      prayerTime(entry.next, use24, l.localeName),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: c.onPrimaryContainer,
-                      ),
-                    ),
-                    if (entry.next.day != now.day)
-                      Text(
-                        l.prayerTomorrow,
-                        style: TextStyle(color: c.onPrimaryContainer),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  l.homeRemaining,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: c.onPrimaryContainer,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                // Do not announce every tick to screen readers.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    countdown,
-                    textDirection: TextDirection.ltr,
-                    style: theme.textTheme.displayMedium?.copyWith(
-                      color: c.onPrimaryContainer,
-                      fontWeight: FontWeight.w800,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-                if (entry.progress(now) case final double progress) ...[
-                  const SizedBox(height: 18),
-                  LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 5,
-                    borderRadius: BorderRadius.circular(8),
-                    color: c.onPrimaryContainer,
-                    backgroundColor: c.onPrimaryContainer.withValues(
-                      alpha: .12,
-                    ),
-                    semanticsLabel: l.prayerInterval,
+                  const SizedBox(height: 16),
+                  const LinearProgressIndicator(
+                    color: cream,
+                    backgroundColor: Color(0x33FFFFFF),
                   ),
                 ],
-              ],
-            ),
+              )
+            : entry == null
+            ? Text(
+                l.prayerTomorrowUnavailable,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.white,
+                ),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.homeNextPrayer,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: secondary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 18,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        prayerLabel(l, entry.key),
+                        style: theme.textTheme.headlineLarge?.copyWith(
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        prayerTime(entry.next, use24, l.localeName),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: cream,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (entry.next.day != now.day)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cream,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            l.prayerTomorrow,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: navy,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    l.homeRemaining,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: secondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  // Do not announce every tick to screen readers.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      countdown,
+                      textDirection: TextDirection.ltr,
+                      style: theme.textTheme.displayMedium?.copyWith(
+                        color: cream,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  if (entry.progress(now) case final double progress) ...[
+                    const SizedBox(height: 18),
+                    LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 5,
+                      borderRadius: BorderRadius.circular(8),
+                      color: cream,
+                      backgroundColor: Colors.white.withValues(alpha: .2),
+                      semanticsLabel: l.prayerInterval,
+                    ),
+                  ],
+                ],
+              ),
+      ),
     );
   }
 }

@@ -2079,6 +2079,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get settingsDone;
+
+  /// No description provided for @imageCreditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image credits'**
+  String get imageCreditsTitle;
+
+  /// No description provided for @imageCreditsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'With thanks to Mohamed Hassan, the artist behind the illustrations used in this app. Visit his website and explore the original source of each image below.'**
+  String get imageCreditsDescription;
+
+  /// No description provided for @imageCreditsArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get imageCreditsArtist;
+
+  /// No description provided for @imageCreditsWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit artist website'**
+  String get imageCreditsWebsite;
+
+  /// No description provided for @imageCreditsMosque.
+  ///
+  /// In en, this message translates to:
+  /// **'Mosque and Ramadan moon'**
+  String get imageCreditsMosque;
+
+  /// No description provided for @imageCreditsQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'The Holy Quran'**
+  String get imageCreditsQuran;
+
+  /// No description provided for @imageCreditsViewSource.
+  ///
+  /// In en, this message translates to:
+  /// **'View original source'**
+  String get imageCreditsViewSource;
+
+  /// No description provided for @imageCreditsLinkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link. Please try again.'**
+  String get imageCreditsLinkError;
 }
 
 class _AppLocalizationsDelegate

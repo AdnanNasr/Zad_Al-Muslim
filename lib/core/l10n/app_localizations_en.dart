@@ -1034,4 +1034,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDone => 'Done';
+
+  @override
+  String get imageCreditsTitle => 'Image credits';
+
+  @override
+  String get imageCreditsDescription =>
+      'With thanks to Mohamed Hassan, the artist behind the illustrations used in this app. Visit his website and explore the original source of each image below.';
+
+  @override
+  String get imageCreditsArtist => 'Artist';
+
+  @override
+  String get imageCreditsWebsite => 'Visit artist website';
+
+  @override
+  String get imageCreditsMosque => 'Mosque and Ramadan moon';
+
+  @override
+  String get imageCreditsQuran => 'The Holy Quran';
+
+  @override
+  String get imageCreditsViewSource => 'View original source';
+
+  @override
+  String get imageCreditsLinkError =>
+      'Could not open the link. Please try again.';
 }

@@ -1032,4 +1032,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDone => 'تم';
+
+  @override
+  String get imageCreditsTitle => 'مصادر الصور';
+
+  @override
+  String get imageCreditsDescription =>
+      'نتوجّه بالشكر إلى Mohamed Hassan، صاحب الرسومات المستخدمة في التطبيق. يمكنك زيارة موقعه والاطّلاع على المصدر الأصلي لكل صورة أدناه.';
+
+  @override
+  String get imageCreditsArtist => 'صاحب الصور';
+
+  @override
+  String get imageCreditsWebsite => 'زيارة موقع الفنان';
+
+  @override
+  String get imageCreditsMosque => 'المسجد وهلال رمضان';
+
+  @override
+  String get imageCreditsQuran => 'المصحف الشريف';
+
+  @override
+  String get imageCreditsViewSource => 'عرض المصدر الأصلي';
+
+  @override
+  String get imageCreditsLinkError =>
+      'تعذّر فتح الرابط. يُرجى المحاولة مرة أخرى.';
 }

@@ -427,5 +427,13 @@
   "settingsNoLicenses": "Keine Lizenzen verfügbar",
   "settingsVersionUnavailable": "Version nicht verfügbar",
   "settingsRetry": "Erneut versuchen",
-  "settingsDone": "Fertig"
+  "settingsDone": "Fertig",
+  "imageCreditsTitle": "Bildnachweise",
+  "imageCreditsDescription": "Wir danken Mohamed Hassan, dem Künstler hinter den Illustrationen in dieser App. Besuche seine Website und die unten verlinkten Originalquellen der Bilder.",
+  "imageCreditsArtist": "Künstler",
+  "imageCreditsWebsite": "Website des Künstlers besuchen",
+  "imageCreditsMosque": "Moschee und Ramadanmond",
+  "imageCreditsQuran": "Der Heilige Koran",
+  "imageCreditsViewSource": "Originalquelle ansehen",
+  "imageCreditsLinkError": "Der Link konnte nicht geöffnet werden. Bitte versuche es erneut."
 }

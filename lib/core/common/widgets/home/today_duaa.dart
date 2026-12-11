@@ -1,3 +1,4 @@
+import 'package:flutter_svg/svg.dart';
 import 'package:zad_al_muslim/core/l10n/app_localizations.dart';
 import 'dart:async';
 
@@ -244,16 +245,18 @@ class _DuaaHeader extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 46,
-          height: 46,
+          width: 45,
+          height: 45,
           decoration: BoxDecoration(
             color: colorScheme.tertiaryContainer.withValues(alpha: 0.65),
             borderRadius: BorderRadius.circular(15),
           ),
-          child: Icon(
-            Icons.volunteer_activism_rounded,
-            size: 23,
-            color: colorScheme.onTertiaryContainer,
+          padding: const EdgeInsets.all(6),
+          child: SvgPicture.asset(
+            'assets/svgs/dua-sitting.svg',
+            width: 24,
+            height: 24,
+            colorFilter: ColorFilter.mode(colorScheme.primary, BlendMode.srcIn),
           ),
         ),
 
