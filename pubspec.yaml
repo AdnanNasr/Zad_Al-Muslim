@@ -83,6 +83,7 @@ flutter:
     - assets/images/
     - assets/images/home/
     - assets/icons/
+    - assets/svgs/
     - assets/sounds/
 
   fonts:

@@ -70,7 +70,7 @@ class NextPrayerCard extends ConsumerWidget {
                       children: [
                         Text(
                           l.homePrayerLoading,
-                          style: TextStyle(color: Colors.white),
+                          style: const TextStyle(color: Colors.white),
                         ),
                         const SizedBox(height: 20),
                         LinearProgressIndicator(
@@ -125,7 +125,7 @@ class _PrayerContent extends ConsumerWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Icon(Icons.mosque_outlined, size: 20, color: Colors.white),
+           const Icon(Icons.mosque_outlined, size: 20, color: Colors.white),
             Text(
               l.homeNextPrayer,
               style: theme.textTheme.labelLarge?.copyWith(color: Colors.white),
@@ -233,7 +233,7 @@ class _PrayerContent extends ConsumerWidget {
                 ),
               ),
             ),
-            Icon(
+            const Icon(
               Icons.arrow_forward_rounded,
               size: 20,
               fontWeight: FontWeight.bold,
@@ -272,7 +272,7 @@ class _PrayerStatus extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(message, style: TextStyle(color: Colors.white)),
+        Text(message, style: const TextStyle(color: Colors.white)),
         const SizedBox(height: 12),
         FilledButton(
           onPressed: onTap,

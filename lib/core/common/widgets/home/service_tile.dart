@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 
 class ServiceTile extends StatelessWidget {
   const ServiceTile({
@@ -9,12 +10,12 @@ class ServiceTile extends StatelessWidget {
     required this.icon,
     required this.accentColor,
     required this.onTap,
-  });
+  }) : assert(icon is IconData || icon is SvgPicture);
 
   final double width;
   final String title;
   final String subtitle;
-  final IconData icon;
+  final Object icon;
   final Color accentColor;
   final VoidCallback onTap;
 
@@ -59,7 +60,13 @@ class ServiceTile extends StatelessWidget {
                           color: scheme.primaryContainer,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: Icon(icon, color: accentColor, size: 26),
+                        child: icon is SvgPicture
+                            ? icon as SvgPicture
+                            : Icon(
+                                icon as IconData,
+                                color: accentColor,
+                                size: 26,
+                              ),
                       ),
                       const Spacer(),
                       Icon(

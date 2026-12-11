@@ -1,3 +1,4 @@
+import 'package:flutter_svg/svg.dart';
 import 'package:zad_al_muslim/core/common/widgets/home/home_theme.dart';
 import 'package:zad_al_muslim/features/ramadan/ramadan_components.dart';
 import 'package:zad_al_muslim/features/ramadan/ramadan_widgets.dart';
@@ -158,7 +159,15 @@ class PrimarySectionWidget extends ConsumerWidget {
                     width: width,
                     title: localizations.homeAudio,
                     subtitle: localizations.homeAudioHint,
-                    icon: Icons.headphones_rounded,
+                    icon: SvgPicture.asset(
+                      'assets/svgs/listening.svg',
+                      width: 26,
+                      height: 26,
+                      colorFilter: ColorFilter.mode(
+                        colorScheme.primary,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                     accentColor: colorScheme.primary,
                     onTap: () => _openQuranMoratal(context),
                   ),
@@ -166,7 +175,15 @@ class PrimarySectionWidget extends ConsumerWidget {
                     width: width,
                     title: localizations.adkar_adia,
                     subtitle: localizations.homeAdkarHint,
-                    icon: Icons.volunteer_activism_outlined,
+                    icon: SvgPicture.asset(
+                      'assets/svgs/ruqyah-book.svg',
+                      width: 26,
+                      height: 26,
+                      colorFilter: ColorFilter.mode(
+                        colorScheme.primary,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                     accentColor: colorScheme.primary,
                     onTap: () => Navigator.of(context).pushNamed('/adkar_page'),
                   ),
@@ -174,7 +191,15 @@ class PrimarySectionWidget extends ConsumerWidget {
                     width: width,
                     title: localizations.qebla_direction,
                     subtitle: localizations.homeQiblaHint,
-                    icon: Icons.explore_outlined,
+                    icon: SvgPicture.asset(
+                      'assets/svgs/qibla-arrow.svg',
+                      width: 26,
+                      height: 26,
+                      colorFilter: ColorFilter.mode(
+                        colorScheme.primary,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                     accentColor: colorScheme.primary,
                     onTap: () => Navigator.of(context).pushNamed('/qebla_page'),
                   ),
@@ -182,7 +207,15 @@ class PrimarySectionWidget extends ConsumerWidget {
                     width: width,
                     title: localizations.sunah,
                     subtitle: localizations.homeSunnahHint,
-                    icon: Icons.auto_stories_outlined,
+                    icon: SvgPicture.asset(
+                      'assets/svgs/hadith.svg',
+                      width: 26,
+                      height: 26,
+                      colorFilter: ColorFilter.mode(
+                        colorScheme.primary,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                     accentColor: colorScheme.primary,
                     onTap: () =>
                         Navigator.of(context).pushNamed(Routes.sunnahPage),
