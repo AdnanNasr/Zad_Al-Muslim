@@ -1,3 +1,4 @@
+import 'package:zad_al_muslim/core/common/widgets/home/home_theme.dart';
 import 'package:zad_al_muslim/features/ramadan/ramadan_components.dart';
 import 'package:zad_al_muslim/features/ramadan/ramadan_widgets.dart';
 import 'package:flutter/material.dart';
@@ -47,27 +48,47 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 840),
-            child: ListView(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom + 24,
-              ),
-              children: [
-                const HomeHeader(),
-                const NextPrayerCard(),
-                ReadingProgressCard(onTap: (mark) => _openQuran(context, mark)),
-                const PrimarySectionWidget(),
-                const RamadanHomeDecoration(),
-                const RamadanTodayCard(),
-                const QuickAdkarStrip(),
-                const TodayDuaa(),
+    final theme = homeTheme(Theme.of(context));
+    return Theme(
+      data: theme,
+      child: Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                theme.colorScheme.primaryContainer.withValues(alpha: .5),
+                theme.scaffoldBackgroundColor,
               ],
+              stops: const [0, .6],
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            top: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 840),
+                child: ListView(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom + 24,
+                  ),
+                  children: [
+                    const HomeHeader(),
+                    const NextPrayerCard(),
+                    ReadingProgressCard(
+                      onTap: (mark) => _openQuran(context, mark),
+                    ),
+                    const PrimarySectionWidget(),
+                    const RamadanHomeDecoration(),
+                    const RamadanTodayCard(),
+                    const QuickAdkarStrip(),
+                    const TodayDuaa(),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -137,7 +158,7 @@ class PrimarySectionWidget extends ConsumerWidget {
                     width: width,
                     title: localizations.homeAudio,
                     subtitle: localizations.homeAudioHint,
-                    iconImage: 'assets/icons/voice.png',
+                    icon: Icons.headphones_rounded,
                     accentColor: colorScheme.primary,
                     onTap: () => _openQuranMoratal(context),
                   ),
@@ -145,7 +166,7 @@ class PrimarySectionWidget extends ConsumerWidget {
                     width: width,
                     title: localizations.adkar_adia,
                     subtitle: localizations.homeAdkarHint,
-                    iconImage: 'assets/icons/prayer.png',
+                    icon: Icons.volunteer_activism_outlined,
                     accentColor: colorScheme.primary,
                     onTap: () => Navigator.of(context).pushNamed('/adkar_page'),
                   ),
@@ -153,16 +174,16 @@ class PrimarySectionWidget extends ConsumerWidget {
                     width: width,
                     title: localizations.qebla_direction,
                     subtitle: localizations.homeQiblaHint,
-                    iconImage: 'assets/icons/kaaba.png',
-                    accentColor: colorScheme.secondary,
+                    icon: Icons.explore_outlined,
+                    accentColor: colorScheme.primary,
                     onTap: () => Navigator.of(context).pushNamed('/qebla_page'),
                   ),
                   ServiceTile(
                     width: width,
                     title: localizations.sunah,
                     subtitle: localizations.homeSunnahHint,
-                    iconImage: 'assets/icons/quran2.png',
-                    accentColor: colorScheme.secondary,
+                    icon: Icons.auto_stories_outlined,
+                    accentColor: colorScheme.primary,
                     onTap: () =>
                         Navigator.of(context).pushNamed(Routes.sunnahPage),
                   ),

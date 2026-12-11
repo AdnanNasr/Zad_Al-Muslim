@@ -25,16 +25,19 @@ class ReadingProgressCard extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Material(
-        color: c.surface,
+        color: Color.alphaBlend(
+          c.secondaryContainer.withValues(alpha: .3),
+          c.surface,
+        ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           side: BorderSide(color: c.outlineVariant),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => onTap(mark),
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

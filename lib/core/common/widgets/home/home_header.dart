@@ -54,6 +54,7 @@ class HomeHeader extends ConsumerWidget {
                         l.homeBrand,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w900,
+                          color: c.onSurface,
                         ),
                       ),
                       Text(
@@ -77,6 +78,13 @@ class HomeHeader extends ConsumerWidget {
                       isLabelVisible: unread > 0,
                       label: Text(unread > 99 ? '99+' : '$unread'),
                       child: IconButton.filledTonal(
+                        style: IconButton.styleFrom(
+                          backgroundColor: c.secondaryContainer,
+                          foregroundColor: c.onSecondaryContainer,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
                         tooltip: l.homeNotifications,
                         onPressed: () => Navigator.of(
                           context,
@@ -88,10 +96,10 @@ class HomeHeader extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
             Wrap(
               spacing: 8,
-              runSpacing: 4,
+              runSpacing: 8,
               children: [
                 _DateButton(
                   icon: Icons.nightlight_round,
@@ -126,7 +134,13 @@ class _DateButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton.icon(
       style: TextButton.styleFrom(
-        foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+        foregroundColor: Theme.of(context).colorScheme.primary,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
       ),
       icon: Icon(icon, size: 16),
       label: Text(date),

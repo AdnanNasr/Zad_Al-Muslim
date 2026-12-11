@@ -82,6 +82,10 @@ class QuickAdkarStrip extends ConsumerWidget {
                       return Tooltip(
                         message: index == 0 ? l.homeRecommended : item.title,
                         child: ActionChip(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          side: BorderSide(color: c.outlineVariant),
                           avatar: Icon(
                             item.icon,
                             size: 18,
