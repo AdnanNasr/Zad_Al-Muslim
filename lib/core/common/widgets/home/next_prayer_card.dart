@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:zad_al_muslim/core/constants/routes.dart';
+import 'package:zad_al_muslim/core/extensions/color_ext.dart';
 import 'package:zad_al_muslim/core/l10n/app_localizations.dart';
 import 'package:zad_al_muslim/features/pray_time/presentation/providers/next_prayer_provider.dart';
 import 'package:zad_al_muslim/features/pray_time/presentation/providers/pray_times_provider.dart';
@@ -125,7 +127,15 @@ class _PrayerContent extends ConsumerWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-           const Icon(Icons.mosque_outlined, size: 20, color: Colors.white),
+            SvgPicture.asset(
+                      'assets/svgs/prayer-mat.svg',
+                      width: 26,
+                      height: 26,
+                      colorFilter: ColorFilter.mode(
+                        context.color.onPrimary,
+                        BlendMode.srcIn,
+                      ),
+                    ),
             Text(
               l.homeNextPrayer,
               style: theme.textTheme.labelLarge?.copyWith(color: Colors.white),
