@@ -1047,4 +1047,30 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDone => 'Fertig';
+
+  @override
+  String get imageCreditsTitle => 'Bildnachweise';
+
+  @override
+  String get imageCreditsDescription =>
+      'Wir danken Mohamed Hassan, dem Künstler hinter den Illustrationen in dieser App. Besuche seine Website und die unten verlinkten Originalquellen der Bilder.';
+
+  @override
+  String get imageCreditsArtist => 'Künstler';
+
+  @override
+  String get imageCreditsWebsite => 'Website des Künstlers besuchen';
+
+  @override
+  String get imageCreditsMosque => 'Moschee und Ramadanmond';
+
+  @override
+  String get imageCreditsQuran => 'Der Heilige Koran';
+
+  @override
+  String get imageCreditsViewSource => 'Originalquelle ansehen';
+
+  @override
+  String get imageCreditsLinkError =>
+      'Der Link konnte nicht geöffnet werden. Bitte versuche es erneut.';
 }

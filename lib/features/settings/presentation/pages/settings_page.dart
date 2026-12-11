@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'image_credits_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/routes.dart';
 import '../../../../core/l10n/app_localizations.dart';
@@ -51,6 +52,16 @@ class SettingsPage extends ConsumerWidget {
                     icon: Icons.info_outline_rounded,
                     onTap: () =>
                         Navigator.of(context).pushNamed(Routes.appInfo),
+                  ),
+                  PreferenceTile(
+                    title: l.imageCreditsTitle,
+                    subtitle: 'Mohamed Hassan',
+                    icon: Icons.photo_library_outlined,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ImageCreditsPage(),
+                      ),
+                    ),
                   ),
                 ],
               ),

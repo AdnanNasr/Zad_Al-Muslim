@@ -428,5 +428,13 @@
   "settingsNoLicenses": "لا توجد تراخيص متاحة",
   "settingsVersionUnavailable": "الإصدار غير متاح",
   "settingsRetry": "إعادة المحاولة",
-  "settingsDone": "تم"
+  "settingsDone": "تم",
+  "imageCreditsTitle": "مصادر الصور",
+  "imageCreditsDescription": "نتوجّه بالشكر إلى Mohamed Hassan، صاحب الرسومات المستخدمة في التطبيق. يمكنك زيارة موقعه والاطّلاع على المصدر الأصلي لكل صورة أدناه.",
+  "imageCreditsArtist": "صاحب الصور",
+  "imageCreditsWebsite": "زيارة موقع الفنان",
+  "imageCreditsMosque": "المسجد وهلال رمضان",
+  "imageCreditsQuran": "المصحف الشريف",
+  "imageCreditsViewSource": "عرض المصدر الأصلي",
+  "imageCreditsLinkError": "تعذّر فتح الرابط. يُرجى المحاولة مرة أخرى."
 }

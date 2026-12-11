@@ -419,5 +419,13 @@
   "settingsNoLicenses": "No licenses available",
   "settingsVersionUnavailable": "Version unavailable",
   "settingsRetry": "Try again",
-  "settingsDone": "Done"
+  "settingsDone": "Done",
+  "imageCreditsTitle": "Image credits",
+  "imageCreditsDescription": "With thanks to Mohamed Hassan, the artist behind the illustrations used in this app. Visit his website and explore the original source of each image below.",
+  "imageCreditsArtist": "Artist",
+  "imageCreditsWebsite": "Visit artist website",
+  "imageCreditsMosque": "Mosque and Ramadan moon",
+  "imageCreditsQuran": "The Holy Quran",
+  "imageCreditsViewSource": "View original source",
+  "imageCreditsLinkError": "Could not open the link. Please try again."
 }
