@@ -80,6 +80,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
               children: [
                 const NotificationOverview(),
                 const _ScheduleStatus(),
+                // سجل التنبيهات
+                notififcationGroup(l, context),
                 const PrayerNotificationControls(),
                 NotificationGroup(
                   title: l.notificationsDaily,
@@ -93,31 +95,35 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage>
                   ],
                 ),
                 const SeasonalNotificationControls(),
-                NotificationGroup(
-                  title: l.notificationsHistory,
-                  icon: Icons.history_rounded,
-                  children: [
-                    NotificationControl(
-                      title: l.notificationsHistory,
-                      subtitle: l.notificationsHistoryHint,
-                      icon: Icons.inbox_outlined,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => NotificationHistory(
-                            use24: ref
-                                .read(appSettingsProvider)
-                                .use24HourFormat,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  NotificationGroup notififcationGroup(
+    AppLocalizations l,
+    BuildContext context,
+  ) {
+    return NotificationGroup(
+      title: l.notificationsHistory,
+      icon: Icons.history_rounded,
+      children: [
+        NotificationControl(
+          title: l.notificationsHistory,
+          subtitle: l.notificationsHistoryHint,
+          icon: Icons.inbox_outlined,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => NotificationHistory(
+                use24: ref.read(appSettingsProvider).use24HourFormat,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

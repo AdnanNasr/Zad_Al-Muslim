@@ -79,17 +79,20 @@ class HomeHeader extends ConsumerWidget {
                       label: Text(unread > 99 ? '99+' : '$unread'),
                       child: IconButton.filledTonal(
                         style: IconButton.styleFrom(
-                          backgroundColor: c.secondaryContainer,
-                          foregroundColor: c.onSecondaryContainer,
+                          backgroundColor: c.primary,
+                          foregroundColor: c.onPrimary,
+                          padding: const EdgeInsets.all(12),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(50),
                           ),
                         ),
                         tooltip: l.homeNotifications,
                         onPressed: () => Navigator.of(
                           context,
                         ).pushNamed('/notifications_page'),
-                        icon: const Icon(Icons.notifications_none_rounded),
+                        icon: const Icon(
+                          Icons.notifications_none_rounded,
+                        ),
                       ),
                     );
                   },
@@ -148,7 +151,7 @@ class _DateButton extends StatelessWidget {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(label),
-          content: Text(date),
+          content: Text(date, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),

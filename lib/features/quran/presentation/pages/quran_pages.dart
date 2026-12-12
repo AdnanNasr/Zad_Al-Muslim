@@ -264,6 +264,8 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
                       basmalaColor: colors.primary,
                       verseNumberHeight: _onPageChanged <= 2 ? 2.2 : 2,
                       verseHeight: 2,
+                      headerFontSizeSmall: 30.sp,
+                      headerWidthSmall: double.infinity
                       // customHeaderBuilder: (surahNumber) =>
                       //     buildQuranPageHeader(context, surahNumber),
                     ),

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" overflow="visible" class="islamicon islamicon-end-of-ayah">
+  <path d="M12 1.75C13.8655 3.431 16.469 5.6655 20.2 6.506L17.699 7.2133A7.4518 7.4518 0 0 1 17.699 16.7868L20.2 17.494C16.469 18.3345 13.8655 20.569 12 22.25C10.1345 20.569 7.531 18.3345 3.8 17.494L6.301 16.7868A7.4518 7.4518 0 0 1 6.301 7.2133L3.8 6.506C7.531 5.6655 10.1345 3.431 12 1.75Z"/>
+  <circle cx="12" cy="12" r="4.5818"/>
+  <path d="M12 4.6507h0.0103"/>
+  <path d="M12 19.3493h0.0103"/>
+</svg>

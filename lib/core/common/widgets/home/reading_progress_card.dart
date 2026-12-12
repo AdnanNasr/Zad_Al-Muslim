@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:zad_al_muslim/core/constants/surah_names.dart';
+import 'package:zad_al_muslim/core/extensions/color_ext.dart';
 import 'package:zad_al_muslim/core/l10n/app_localizations.dart';
 import 'package:zad_al_muslim/features/quran/data/models/mark.dart';
 import 'package:zad_al_muslim/features/quran/presentation/providers/mark.dart';
@@ -119,7 +121,15 @@ class ReadingProgressCard extends ConsumerWidget {
                       ),
                       if (mark.ayahNumber != null)
                         _ReadingDetail(
-                          icon: Icons.format_list_numbered_rounded,
+                          icon: SvgPicture.asset(
+                            'assets/svgs/end-of-ayah.svg',
+                            width: 15,
+                            height: 15,
+                            colorFilter: ColorFilter.mode(
+                              context.color.primary,
+                              BlendMode.srcIn,
+                            ),
+                          ),
                           label:
                               '${l.homeVerse} ${numberFormat.format(mark.ayahNumber)}',
                         ),
@@ -202,9 +212,10 @@ class ReadingProgressCard extends ConsumerWidget {
 }
 
 class _ReadingDetail extends StatelessWidget {
-  const _ReadingDetail({required this.icon, required this.label});
+  const _ReadingDetail({required this.icon, required this.label})
+    : assert(icon is SvgPicture || icon is IconData);
 
-  final IconData icon;
+  final Object icon;
   final String label;
 
   @override
@@ -225,7 +236,9 @@ class _ReadingDetail extends StatelessWidget {
               alignment: PlaceholderAlignment.middle,
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(end: 6),
-                child: Icon(icon, size: 16, color: colors.primary),
+                child: icon is IconData
+                    ? Icon(icon as IconData, size: 16, color: colors.primary)
+                    : icon as SvgPicture,
               ),
             ),
             TextSpan(text: label),

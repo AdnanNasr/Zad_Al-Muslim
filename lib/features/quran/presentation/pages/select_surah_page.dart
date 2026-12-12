@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:zad_al_muslim/core/extensions/color_ext.dart';
 import 'package:zad_al_muslim/core/errors/failures.dart';
 import 'package:zad_al_muslim/features/quran/data/models/juzz_model.dart';
@@ -37,17 +38,21 @@ class _QuranIndexHeader extends StatelessWidget {
           ),
           SizedBox(width: 10.w),
           Container(
-            width: 46.r,
-            height: 46.r,
+            width: 35.r,
+            height: 35.r,
             decoration: BoxDecoration(
               color: scheme.tertiaryContainer,
               borderRadius: BorderRadius.circular(15.r),
             ),
-            child: Icon(
-              Icons.menu_book_rounded,
-              color: scheme.onTertiaryContainer,
-              size: 24.sp,
-            ),
+            child: SvgPicture.asset(
+                      'assets/svgs/quran-ornate.svg',
+                      width: 26,
+                      height: 26,
+                      colorFilter: ColorFilter.mode(
+                        context.color.primary,
+                        BlendMode.srcIn,
+                      ),
+                    ),
           ),
           SizedBox(width: 11.w),
           Expanded(
