@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// رسم بوصلة القبلة المخصصة بالكامل بكود Dart خالص — لا توجد صور خارجية
 class QiblaCompassPainter extends CustomPainter {

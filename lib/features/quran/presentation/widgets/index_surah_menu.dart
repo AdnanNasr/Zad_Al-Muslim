@@ -1,6 +1,6 @@
 import 'package:zad_al_muslim/core/constants/surah_names.dart';
 import "package:dartz/dartz.dart";
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 import "package:zad_al_muslim/core/common/providers/theme_provider.dart";

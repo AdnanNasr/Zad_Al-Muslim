@@ -1,5 +1,5 @@
 import 'features/ramadan/ramadan_notifications.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:zad_al_muslim/core/di/injection_container.dart' as di;

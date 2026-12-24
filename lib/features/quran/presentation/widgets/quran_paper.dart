@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // The order matches the saved reading preference in both reader modes.
 List<({String label, Color color})> quranPaperOptions(ColorScheme colors) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A page-local palette drawn from the blue prayer artwork and its cream moon.
 ThemeData homeTheme(ThemeData base) {

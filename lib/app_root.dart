@@ -1,6 +1,6 @@
 import 'features/ramadan/ramadan_widgets.dart';
 import 'package:bot_toast/bot_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zad_al_muslim/core/lifecycle/splash_startup.dart';
 import 'package:zad_al_muslim/core/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

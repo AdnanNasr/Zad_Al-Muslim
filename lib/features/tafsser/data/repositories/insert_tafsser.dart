@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:isar_community/isar.dart';
 import 'package:zad_al_muslim/core/database/isar_db.dart';

@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:zad_al_muslim/features/settings/presentation/widgets/preference_components.dart';
 import 'package:zad_al_muslim/features/settings/presentation/pages/custom_license_page.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';

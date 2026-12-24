@@ -2,7 +2,7 @@ import 'package:zad_al_muslim/features/settings/presentation/widgets/prayer_noti
 import 'package:zad_al_muslim/features/adhan/services/adhan_settings.dart';
 import 'package:zad_al_muslim/core/notification_sound/notification_sound_manager.dart';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -2,7 +2,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:zad_al_muslim/core/l10n/app_localizations.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';

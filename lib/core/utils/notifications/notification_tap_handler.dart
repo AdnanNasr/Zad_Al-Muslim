@@ -1,6 +1,6 @@
 import 'package:zad_al_muslim/features/ramadan/ramadan_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:isar_community/isar.dart';
 import 'package:zad_al_muslim/core/utils/log/app_logger.dart';
 import 'package:zad_al_muslim/features/quran/data/models/mark.dart';

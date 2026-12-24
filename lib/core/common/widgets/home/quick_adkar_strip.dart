@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad_al_muslim/core/common/providers/home_clock_provider.dart';
 import 'package:zad_al_muslim/core/l10n/app_localizations.dart';

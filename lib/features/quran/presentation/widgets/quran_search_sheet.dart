@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:zad_al_muslim/features/quran/domain/services/quran_search_indexer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zad_al_muslim/core/extensions/color_ext.dart';
 import 'package:zad_al_muslim/features/quran/presentation/pages/quran_pages.dart';

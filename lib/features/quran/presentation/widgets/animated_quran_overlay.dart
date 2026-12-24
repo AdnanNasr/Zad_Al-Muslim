@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ويدجت ذات حالة للتحكم في الرسوم المتحركة لـ Overlay
 class AnimatedQuranOverlay extends StatefulWidget {

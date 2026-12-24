@@ -1,5 +1,5 @@
 import 'package:zad_al_muslim/core/themes/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zad_al_muslim/features/splash/presentation/pages/onboarding/first_page_onborading.dart';
 import 'package:zad_al_muslim/features/splash/presentation/pages/onboarding/second_page_onborading.dart';

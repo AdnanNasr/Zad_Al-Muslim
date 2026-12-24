@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/utils/url_launcher_handler.dart';
