@@ -1,5 +1,7 @@
 import 'dart:io';
 
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as flutter_material;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -255,89 +257,94 @@ class _QuranPagesState extends ConsumerState<QuranPages> {
               child: Align(
                 alignment: Alignment.center,
                 child: InteractiveViewer(
-                  child: PageviewQuran(
-                    controller: _pageController,
-                    theme: QcfThemeData(
-                      pageBackgroundColor: pageBackgroundColor,
-                      verseTextColor: colors.onSurface,
-                      verseNumberColor: colors.primary,
-                      basmalaColor: colors.primary,
-                      verseNumberHeight: _onPageChanged <= 2 ? 2.2 : 2,
-                      verseHeight: 2,
-                      // customHeaderBuilder: (surahNumber) =>
-                      //     buildQuranPageHeader(context, surahNumber),
-                    ),
-                    sp: context.tiny
-                        ? 1.sp
-                        : context.small
-                        ? 1.sp
-                        : context.medium
-                        ? 1.sp
-                        : 1.sp,
-                    h: context.tiny ? 0.87 : 1.05,
-                    initialPageNumber:
-                        widget.pageNumber != null && widget.pageNumber! > 0
-                        ? widget.pageNumber!
-                        : 1,
-                    verseBackgroundColor: (surahNumber, verseNumber) {
-                      /// في البداية يتم جلب جميع علامات الآيات التي تم حفظها في قاعدة البيانات
-                      /// يتم إضافة تظليل للآيات الموجودة في قاعدة البيانات بناءً على النموذج الخاص به
-                      /// النموذج [Mark] يحتوي على هيكيلة نظيفة حيث يعيد رقم السورة، رقم الآية ورقم الصفحة
+                  child: flutter_material.Material(
+                    color: Colors.transparent,
+                    child: PageviewQuran(
+                      controller: _pageController,
+                      theme: QcfThemeData(
+                        pageBackgroundColor: pageBackgroundColor,
+                        verseTextColor: colors.onSurface,
+                        verseNumberColor: colors.primary,
+                        basmalaColor: colors.primary,
+                        verseNumberHeight: _onPageChanged <= 2 ? 2.2 : 2,
+                        verseHeight: 2,
+                        // customHeaderBuilder: (surahNumber) =>
+                        //     buildQuranPageHeader(context, surahNumber),
+                      ),
+                      sp: context.tiny
+                          ? 1.sp
+                          : context.small
+                          ? 1.sp
+                          : context.medium
+                          ? 1.sp
+                          : 1.sp,
+                      h: context.tiny ? 0.87 : 1.05,
+                      initialPageNumber:
+                          widget.pageNumber != null && widget.pageNumber! > 0
+                          ? widget.pageNumber!
+                          : 1,
+                      verseBackgroundColor: (surahNumber, verseNumber) {
+                        /// في البداية يتم جلب جميع علامات الآيات التي تم حفظها في قاعدة البيانات
+                        /// يتم إضافة تظليل للآيات الموجودة في قاعدة البيانات بناءً على النموذج الخاص به
+                        /// النموذج [Mark] يحتوي على هيكيلة نظيفة حيث يعيد رقم السورة، رقم الآية ورقم الصفحة
 
-                      /// يتم الاعتماد على رقم السورة ورقم الآية في تظليل الآيات
-                      /// ويتم الاعتماد على نفس البيانات ايضاً لتمييز تظليل الآيات المُعلمة عن الآيات التي يتم قراءتها من خلال مشغل الصوت
-                      /// كل تظليل يحتوي على مختلف سواء كان للعلامات، قراءة الآيات او مجرد تحديد الآية
+                        /// يتم الاعتماد على رقم السورة ورقم الآية في تظليل الآيات
+                        /// ويتم الاعتماد على نفس البيانات ايضاً لتمييز تظليل الآيات المُعلمة عن الآيات التي يتم قراءتها من خلال مشغل الصوت
+                        /// كل تظليل يحتوي على مختلف سواء كان للعلامات، قراءة الآيات او مجرد تحديد الآية
 
-                      for (final ayah in ayahsMarks) {
-                        if (currentAyah != null) {
-                          if (ayah.ayahNumber == verseNumber &&
-                              currentAyah.ayahNumber == verseNumber &&
-                              ayah.surahNumber == surahNumber &&
-                              currentAyah.surahNumber == surahNumber) {
-                            return context.color.primary.withValues(alpha: .3);
+                        for (final ayah in ayahsMarks) {
+                          if (currentAyah != null) {
+                            if (ayah.ayahNumber == verseNumber &&
+                                currentAyah.ayahNumber == verseNumber &&
+                                ayah.surahNumber == surahNumber &&
+                                currentAyah.surahNumber == surahNumber) {
+                              return context.color.primary.withValues(
+                                alpha: .3,
+                              );
+                            }
+                          }
+                          if (ayah.surahNumber == surahNumber &&
+                              ayah.ayahNumber == verseNumber) {
+                            return context.color.primary.withValues(alpha: .15);
                           }
                         }
-                        if (ayah.surahNumber == surahNumber &&
-                            ayah.ayahNumber == verseNumber) {
-                          return context.color.primary.withValues(alpha: .15);
+                        // تظليل الآية التي يتم قراءتها حالياً
+                        if (currentAyah != null &&
+                            currentAyah.surahNumber == surahNumber &&
+                            currentAyah.ayahNumber == verseNumber) {
+                          return context.color.primary.withValues(
+                            alpha: 0.3,
+                          ); // لون أغمق للمقروءة
                         }
-                      }
-                      // تظليل الآية التي يتم قراءتها حالياً
-                      if (currentAyah != null &&
-                          currentAyah.surahNumber == surahNumber &&
-                          currentAyah.ayahNumber == verseNumber) {
-                        return context.color.primary.withValues(
-                          alpha: 0.3,
-                        ); // لون أغمق للمقروءة
-                      }
 
-                      // تظليل الآية عند التحديد العادي
-                      if (surahNumber == _surahNumber &&
-                          verseNumber == _verseNumber &&
-                          _highlightAyah) {
-                        return context.color.primary.withValues(alpha: 0.25);
-                      }
-                      return null;
-                    },
-                    onLongPressDown: (_, _, details) {
-                      _tapPosition = details.globalPosition;
-                    },
-                    onLongPress: (surahNumber, verseNumber) {
-                      _surahNumber = surahNumber;
-                      _verseNumber = verseNumber;
-                      setState(() {});
+                        // تظليل الآية عند التحديد العادي
+                        if (surahNumber == _surahNumber &&
+                            verseNumber == _verseNumber &&
+                            _highlightAyah) {
+                          return context.color.primary.withValues(alpha: 0.25);
+                        }
+                        return null;
+                      },
+                      onLongPressDown: (_, _, details) {
+                        _tapPosition = details.globalPosition;
+                      },
+                      onLongPress: (surahNumber, verseNumber) {
+                        _surahNumber = surahNumber;
+                        _verseNumber = verseNumber;
+                        setState(() {});
 
-                      _toggleHighlightAyah(_surahNumber, _verseNumber);
-                    },
-                    onPageChanged: (pageNumber) {
-                      ref.read(surahByPageNumberProvider.call(pageNumber));
-                      _onPageChanged = pageNumber;
-                      setState(() {});
-                      _hideAppBar();
-                      _removeHighlightAyah();
-                      _tapPosition = null;
-                      _closeMenu();
-                    },
+                        _toggleHighlightAyah(_surahNumber, _verseNumber);
+                      },
+                      onPageChanged: (pageNumber) {
+                        ref.read(surahByPageNumberProvider.call(pageNumber));
+                        _onPageChanged = pageNumber;
+                        setState(() {});
+                        _hideAppBar();
+                        _removeHighlightAyah();
+                        _tapPosition = null;
+                        _closeMenu();
+                      },
+                    ),
                   ),
                 ),
               ),
