@@ -10,7 +10,7 @@ class Env {
   static String baseUrl = "https://adnandev.cloud";
 
   // enpoint where App can get Tafsser from the server
-  static String tafseerEndpint = "https://adnandev.cloud/tafsser/tafsser_file";
+  static String tafseerEndpint = "https://zad.adnandev.cloud/tafsser/tafsser_file";
 
   // this endpoint for quran ayah by ayah (quran page)
   static String voiceAyahByAyahBaseUrl = "https://verse.mp3quran.net/arabic";
